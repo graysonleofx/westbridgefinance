@@ -71,7 +71,7 @@ const AboutUs = () => {
                 </h1>
 
                 <p className="text-sm sm:text-base text-muted-foreground max-w-prose leading-relaxed">
-                  Alturas Finance is a UI concept created to showcase frontend development and product design. It is not a real bank, and it does not offer financial services.
+                  West Bridge Finance is a UI concept created to showcase frontend development and product design. It is not a real bank, and it does not offer financial services.
                 </p>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
@@ -145,7 +145,7 @@ const AboutUs = () => {
                 <h2 className="text-2xl sm:text-3xl font-bold mb-3">Project Background</h2>
 
                 <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-prose mb-4">
-                  Alturas Finance is a fictional finance-product concept built as a developer UI demo and portfolio project.
+                  West Bridge Finance is a fictional finance-product concept built as a developer UI demo and portfolio project.
                   The interface explores familiar account, activity, and support patterns without representing a real company
                   or financial institution.
                 </p>
@@ -297,7 +297,7 @@ const AboutUs = () => {
                     <span className="hidden sm:inline-flex items-center px-2 py-1 rounded-md text-xs bg-primary/10 text-primary">Team</span>
                   </div>
                   <p className="mt-3 text-sm text-muted-foreground hidden sm:block">
-                    Example profile card for the Alturas Finance portfolio demo; not an actual team member.
+                    Example profile card for the West Bridge Finance portfolio demo; not an actual team member.
                   </p>
                 </div>
               </div>

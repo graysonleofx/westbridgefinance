@@ -6,7 +6,7 @@ const Testimonials = () => {
       name: 'Sample Profile A',
       role: 'Illustrative feedback',
       avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
-      content: 'The Alturas Finance demo showcases a clear, modern approach to finance product UI.',
+      content: 'The West Bridge Finance demo showcases a clear, modern approach to finance product UI.',
       rating: 5,
     },
     {

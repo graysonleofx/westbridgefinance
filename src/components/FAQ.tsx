@@ -8,16 +8,16 @@ import {
 const FAQ = () => {
   const faqs = [
     {
-      question: 'What is the Alturas Finance demo?',
-      answer: 'Alturas Finance is a developer UI demo and portfolio project that showcases a fictional finance interface.',
+      question: 'What is the West Bridge Finance demo?',
+      answer: 'West Bridge Finance is a developer UI demo and portfolio project that showcases a fictional finance interface.',
     },
     {
       question: 'Are the accounts and transactions real?',
       answer: 'No. Account details, balances, deposits, transfers, and withdrawals shown in this project are illustrative and do not represent real financial activity.',
     },
     {
-      question: 'Is Alturas Finance a bank?',
-      answer: 'No. Alturas Finance is not a bank or financial institution and does not provide financial products or services.',
+      question: 'Is West Bridge Finance a bank?',
+      answer: 'No. West Bridge Finance is not a bank or financial institution and does not provide financial products or services.',
     },
     {
       question: 'Can I use the demo to make payments?',

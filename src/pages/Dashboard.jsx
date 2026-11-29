@@ -4,10 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import ProfileSection from '@/components/ProfileSection.jsx';
 import SupportSection from '@/components/SupportSection';
 import { useToast } from '@/hooks/use-toast';
@@ -26,11 +23,6 @@ const Dashboard = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [showDepositModal, setShowDepositModal] = useState(false);
   const [depositMethod, setDepositMethod] = useState('wire');
-  const [showWithdrawModal, setShowWithdrawModal] = useState(false);
-  const [showOtpModal, setShowOtpModal] = useState(false);
-  const [withdrawAmount, setWithdrawAmount] = useState('');
-  const [withdrawAccount, setWithdrawAccount] = useState('');
-  const [otpValue, setOtpValue] = useState('');
   const [copied, setCopied] = useState('');
   const [showReferralCard, setShowReferralCard] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -200,14 +192,6 @@ const Dashboard = () => {
     setActiveTab('deposit');
     setShowDepositModal(true);
   };
-  const handleWithdrawClick = () => {
-    setActiveTab('withdraw');
-    setShowWithdrawModal(true);
-  };
-  const handleWithdrawSubmit = () => {
-    setShowWithdrawModal(false);
-    setShowOtpModal(true);
-  };
   const handleCopy = (text) => {
     navigator.clipboard.writeText(text);
     setCopied(type);
@@ -224,9 +208,9 @@ const Dashboard = () => {
     setTimeout(() => setReferralCodeCopied(false), 2000);
   };
   const bankDetails = {
-    accountName: "Alturas Finance",
+    accountName: "West Bridge Finance",
     accountNumber: "3032410090",
-    bankName: "Alturas Finance",
+    bankName: "West Bridge Finance",
     routingNumber: "021000021"
   };
   const showDashboardSection = (sectionId) => {
@@ -516,7 +500,7 @@ const Dashboard = () => {
         <div className="dashboard-layout">
           {/* Desktop Sidebar */}
         <aside className="dashboard-sidebar hidden md:flex" aria-label="Dashboard sidebar">
-          <div className="dashboard-sidebar-brand"><Landmark aria-hidden="true" /><span>Alturas Finance</span></div>
+          <div className="dashboard-sidebar-brand"><Landmark aria-hidden="true" /><span>West Bridge Finance</span></div>
           <p className="dashboard-sidebar-caption">Banking</p>
           <nav className="dashboard-sidebar-nav" aria-label="Dashboard navigation">{renderSidebarItems()}</nav>
           <div className="dashboard-sidebar-bottom">
@@ -528,7 +512,7 @@ const Dashboard = () => {
         {mobileSidebarOpen && <>
           <button type="button" className="dashboard-mobile-backdrop md:hidden" aria-label="Close dashboard menu" onClick={() => setMobileSidebarOpen(false)} />
           <aside className="dashboard-sidebar dashboard-mobile-sidebar md:hidden" aria-label="Dashboard menu">
-            <div className="dashboard-sidebar-brand"><Landmark aria-hidden="true" /><span>Alturas Finance</span></div>
+            <div className="dashboard-sidebar-brand"><Landmark aria-hidden="true" /><span>West Bridge Finance</span></div>
             <p className="dashboard-sidebar-caption">Banking</p>
             <nav className="dashboard-sidebar-nav" aria-label="Mobile dashboard navigation">{renderSidebarItems()}</nav>
             <div className="dashboard-sidebar-bottom">
@@ -673,7 +657,7 @@ const Dashboard = () => {
                 <div className="dashboard-feature-grid">
                   {/* <article className="dashboard-debit-card">
                     <div className="dashboard-debit-card-inner">
-                      <div className="flex items-start justify-between"><div><p className="text-sm font-semibold">Alturas Finance Demo</p><p className="mt-1 text-xs opacity-75">Illustrative virtual debit card</p></div><CreditCard className="h-6 w-6 opacity-90" /></div>
+                      <div className="flex items-start justify-between"><div><p className="text-sm font-semibold">West Bridge Finance Demo</p><p className="mt-1 text-xs opacity-75">Illustrative virtual debit card</p></div><CreditCard className="h-6 w-6 opacity-90" /></div>
                       <div className="dashboard-card-chip" aria-hidden="true" />
                       <div><p className="font-mono text-lg tracking-wider">•••• •••• •••• {accountNumber ? String(accountNumber).slice(-4) : '••••'}</p><div className="mt-4 flex items-end justify-between"><div><p className="text-[10px] uppercase opacity-70">Cardholder</p><p className="mt-1 text-sm font-semibold">{userName.toUpperCase()}</p></div><ShieldCheck className="h-5 w-5 opacity-80" /></div></div>
                     </div>
@@ -686,7 +670,7 @@ const Dashboard = () => {
                       <div className="bg-gradient-primary p-4 md:p-6 rounded-lg text-white">
                         <div className="flex justify-between items-start mb-6 md:mb-8">
                           <div>
-                            <p className="text-sm opacity-80">Alturas Finance </p>
+                            <p className="text-sm opacity-80">West Bridge Finance</p>
                             <p className="text-xs opacity-60">Virtual Debit Card</p>
                           </div>
                           <div className="text-right">
@@ -908,56 +892,6 @@ const Dashboard = () => {
         </div>
       </nav>
 
-      {/* Withdraw Modal */}
-      <Dialog open={showWithdrawModal} onOpenChange={setShowWithdrawModal}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Withdraw Funds</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="amount">Amount ($)</Label>
-              <Input id="amount" placeholder="Enter amount" value={withdrawAmount} onChange={e => setWithdrawAmount(e.target.value)} />
-            </div>
-            <div>
-              <Label htmlFor="account">Destination Account</Label>
-              <Input id="account" placeholder="Enter account number" value={withdrawAccount} onChange={e => setWithdrawAccount(e.target.value)} />
-            </div>
-            <Button className="w-full" onClick={handleWithdrawSubmit}>
-              Proceed to Withdraw
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* OTP Modal */}
-      <Dialog open={showOtpModal} onOpenChange={setShowOtpModal}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Verify Withdrawal</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 text-center">
-            <p className="text-sm text-muted-foreground">
-              Enter the OTP sent to your email to confirm withdrawal
-            </p>
-            <div className="flex justify-center">
-              <InputOTP maxLength={6} value={otpValue} onChange={value => setOtpValue(value)}>
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
-            </div>
-            <Button className="w-full" disabled={otpValue.length !== 6}>
-              Submit OTP
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

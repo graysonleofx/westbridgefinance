@@ -21,7 +21,7 @@ const PendingTransactionReceipt = ({ type = 'transfer', formData = {}, onClose, 
 
   const handleCopy = async () => {
     const receiptText = `
-Alturas Finance Demo - Simulated Transaction Receipt (Pending)
+West Bridge Finance Demo - Simulated Transaction Receipt (Pending)
 Transaction ID: ${transactionId}
 Type: ${type === 'transfer' ? 'Money Transfer' : 'Withdrawal'}
 Date: ${timestamp}

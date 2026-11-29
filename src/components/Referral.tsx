@@ -40,16 +40,16 @@ const Referral = () => {
   };
 
   const shareViaWhatsApp = () => {
-    const message = `Explore the Alturas Finance developer UI demo and portfolio project: ${window.location.origin}`;
+    const message = `Explore the West Bridge Finance developer UI demo and portfolio project: ${window.location.origin}`;
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
 
   const shareViaEmail = () => {
-    const subject = 'Explore the Alturas Finance UI demo';
+    const subject = 'Explore the West Bridge Finance UI demo';
     const body = `Hi,
 
-I'm sharing the Alturas Finance developer UI demo and portfolio project.
+I'm sharing the West Bridge Finance developer UI demo and portfolio project.
 
 Explore it here: ${window.location.origin}
 No real accounts, payments, or financial services are offered.`;

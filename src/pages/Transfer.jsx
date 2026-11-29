@@ -6,23 +6,22 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import TransactionProgress from '@/components/TransactionProgress';
 import PendingTransactionReceipt from '@/components/PenndingTransactionReceipt.jsx';
 import TransactionReceipt from '@/components/TransactionReceipt.jsx';
 import { ArrowLeft, Send } from 'lucide-react';
+import SecurityPinField from '@/components/SecurityPinField';
 import  supabase from '@/lib/supabaseClient';
-import { sendOtp } from '../lib/sendOtp';
-import { verifyOtp } from '../lib/verifyOtp';
 import { sendTransactionSuccessEmail } from '@/services/emailService';
+import '@/components/BankPages.css';
 
 const Transfer = () => {
   const navigate = useNavigate();
-  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [showPinModal, setShowPinModal] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
-  const [otpValue, setOtpValue] = useState('');
+  const [transferPin, setTransferPin] = useState('');
   const [userSession, setUserSession] = useState(null);
   const [selectedAccount, setSelectedAccount] = useState('');
   const [userAccount, setUserAccount] = useState(null);
@@ -110,7 +109,7 @@ const Transfer = () => {
       alert('Insufficient funds in the selected account.');
       document.getElementById('amount').style.borderColor = 'red';
       document.getElementById('amount').style.borderWidth = '2px';
-      setShowOtpModal(false);
+      setShowPinModal(false);
       setShowProgress(false);
       setShowReceipt(false);
       return;
@@ -118,7 +117,7 @@ const Transfer = () => {
       alert('Minimum transfer amount is $10.');
       document.getElementById('amount').style.borderColor = 'red';
       document.getElementById('amount').style.borderWidth = '2px';
-      setShowOtpModal(false);
+      setShowPinModal(false);
       setShowProgress(false);
       setShowReceipt(false);
       return;
@@ -127,11 +126,10 @@ const Transfer = () => {
       document.getElementById('amount').style.borderColor = '';
       document.getElementById('amount').style.borderWidth = '';
 
-      setOtpValue('');
+      setTransferPin('');
       openConfirmModal();
 
 
-      // setShowOtpModal(true);
     }
 
   }
@@ -141,8 +139,8 @@ const Transfer = () => {
   const openConfirmModal = () => {
     // enable the confirm modal and re-enable button states if needed
     setShowConfirmModal(true);
-    // ensure OTP modal is closed until user confirms
-    setShowOtpModal(false);
+    // Keep the PIN modal closed until the transfer details are confirmed.
+    setShowPinModal(false);
   };
 
   const closeConfirmModal = () => {
@@ -155,51 +153,37 @@ const Transfer = () => {
     }
   };
 
-  const handleConfirmAndSendOtp = async () => {
+  const handleConfirmTransfer = async () => {
     if (!userSession?.email) {
       alert('User session not found. Please login again.');
       return;
     }
-    const confirmBtn = document.getElementById('confirmAndSendOtpBtn');
+    const confirmBtn = document.getElementById('confirmTransactionBtn');
 
-    // basic re-validation (amount/account) before sending OTP
+    // Revalidate the transfer details before requesting the PIN.
     const amount = parseFloat(formData.amount);
     if (!selectedAccount || isNaN(amount) || amount <= 0) {
       alert('Please select an account and enter a valid amount.');
       closeConfirmModal();
       if (confirmBtn) {
         confirmBtn.disabled = false;
-        confirmBtn.textContent = 'Confirm and Send OTP';
+        confirmBtn.textContent = 'Confirm & Continue';
       }
       return;
     }
     // disable confirm button to prevent multiple clicks
     if (confirmBtn) {
       confirmBtn.disabled = true;
-      confirmBtn.textContent = 'Sending OTP...';
+      confirmBtn.textContent = 'Continue...';
     }
 
-    try {
-      const sendRes = await sendOtp(userSession.email);
-      if (!sendRes?.success) {
-        alert(sendRes?.message || 'Failed to send OTP. Please try again.');
-
-        // re-enable confirm button
-        if (confirmBtn) {
-          confirmBtn.disabled = false;
-          confirmBtn.textContent = 'Confirm and Send OTP';
-        }
-        return;
-      }
-
-      // open OTP modal after successful send
-      setOtpValue('');
-      setShowConfirmModal(false);
-      setShowOtpModal(true);
-    } catch (err) {
-      console.error('Error sending OTP:', err);
-      alert('Failed to send OTP. Please try again.');
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Confirm & Continue';
     }
+    setTransferPin('');
+    setShowConfirmModal(false);
+    setShowPinModal(true);
   };
 
   // inject a small script so the existing form submit opens the confirm modal
@@ -208,7 +192,7 @@ const Transfer = () => {
     const form = document.querySelector('form');
     if (!form) return;
     const onSubmit = (e) => {
-      // Prevent the current submit handler from immediately sending OTP
+      // Intercept the form submission so confirmation happens first.
       e.preventDefault();
 
       // Basic client-side validations
@@ -231,9 +215,9 @@ const Transfer = () => {
     return () => form.removeEventListener('submit', onSubmit);
   }, [formData, selectedAccount, balance, userSession]);
 
-  const handleOtpSubmit = async () => {
-   if (otpValue.length !== 6) {
-      alert('Please enter a valid 6-digit OTP.');
+  const handlePinSubmit = async () => {
+   if (transferPin.length !== 4) {
+      alert('Please enter your 4-digit transfer PIN.');
       return;
     }
 
@@ -257,19 +241,13 @@ const Transfer = () => {
         return;
       }
 
-      const verifyRes = await verifyOtp(userSession.email, otpValue);
-
-      if (!verifyRes.success) {
-        alert(verifyRes.message || 'OTP verification failed. Please try again.');
-        return;
-      }
-
       const amount = parseFloat(formData.amount);
 
       // If the account is blocked or pending by an admin, do not write
       // a pending transaction or shift balances. Show a locked-account support dialog instead.
       if (userAccount?.status === 'blocked' || userAccount?.status === 'pending') {
-        setShowOtpModal(false);
+        setTransferPin('');
+        setShowPinModal(false);
         setShowProgress(false);
         setShowReceipt(false);
         setShowPendingReceipt(false);
@@ -289,8 +267,15 @@ const Transfer = () => {
         p_swift_code: formData.swiftCode?.trim(),
         p_bank_name: formData.bankName,
         p_note: formData.note,
+        p_transfer_pin: transferPin,
       });
       if (transferError) throw transferError;
+      setTransferPin('');
+      if (!transaction) {
+        transactionSubmissionInProgress.current = false;
+        alert('The transfer PIN is incorrect or temporarily locked. Please try again or contact support.');
+        return;
+      }
 
       const newBalance = {
         ...balance,
@@ -343,10 +328,11 @@ const Transfer = () => {
         });
       }
       setTimeout(() => {
-        setShowOtpModal(false);
+        setShowPinModal(false);
         setShowProgress(true);
       }, 3000);
     } catch (error) {
+      setTransferPin('');
       transactionSubmissionInProgress.current = false;
       console.error('Error processing transfer:', error);
       alert(error?.message || 'Failed to process transfer. Please try again.');
@@ -354,7 +340,7 @@ const Transfer = () => {
   }
 
   const proceedToProgress = () => {
-    setShowOtpModal(false);
+    setShowPinModal(false);
     setShowProgress(true);
   };
 
@@ -369,7 +355,7 @@ const Transfer = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="banking-workspace-page min-h-screen bg-background text-foreground">
       {/* Header */}
       <header className="bg-card border-b px-4 py-4 flex items-center">
         <Button variant="ghost" size="icon" onClick={() => navigate('/dashboard')}>
@@ -532,7 +518,7 @@ const Transfer = () => {
 
           <div className="space-y-4">
             <div className="text-sm text-muted-foreground">
-              Review the transfer details below before confirming. An OTP will be sent to your email.
+              Review the transfer details below before confirming. A 6-digit security PIN is required.
             </div>
 
             <div className="grid grid-cols-1 gap-2">
@@ -585,72 +571,40 @@ const Transfer = () => {
               <Button variant="outline" className="w-full" onClick={closeConfirmModal}>
                 Cancel
               </Button>
-              <Button className="w-full" onClick={handleConfirmAndSendOtp} id="confirmAndSendOtpBtn">
-                Confirm & Send OTP
+              <Button className="w-full" onClick={handleConfirmTransfer} id="confirmTransactionBtn">
+                Confirm & Continue
               </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* OTP Modal */}
-      <Dialog open={showOtpModal} onOpenChange={setShowOtpModal}>
-        <DialogContent className="sm:max-w-md">
+      {/* Security PIN Modal */}
+      <Dialog open={showPinModal} onOpenChange={setShowPinModal}>
+        <DialogContent className="alturas-auth-dialog sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Verify Transfer</DialogTitle>
+            <DialogTitle>Confirm transfer PIN</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-center">
             <p className="text-sm text-muted-foreground">
-              Enter the OTP sent to your email to confirm this transfer
+              Enter your 4-digit transfer PIN to authorize this transaction.
             </p>
-            <div className="flex justify-center">
-              <InputOTP
-                maxLength={6}
-                value={otpValue}
-                onChange={(value) => setOtpValue(value)}
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
-            </div>
+            <SecurityPinField id="transfer-confirmation-pin" label="Transfer PIN" length={4} value={transferPin} onChange={setTransferPin} />
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">Didn't receive the email?</p>
+              <p className="text-sm text-muted-foreground">Forgot your PIN?</p>
               <Button
                 className="text-sm hover:underline hover:bg-secondary hover:text-primary"
                 variant="ghost"
                 size="sm"
-                onClick={async () => {
-                  if (!userSession?.email) {
-                    alert('User session not found. Please login again.');
-                    return;
-                  }
-                  try {
-                    const res = await sendOtp(userSession.email);
-                    if (res?.success) {
-                      setOtpValue('');
-                      alert('OTP resent to your email.');
-                    } else {
-                      alert(res?.message || 'Failed to resend OTP. Please try again.');
-                    }
-                  } catch (err) {
-                    console.error('Resend OTP error:', err);
-                    alert('Failed to resend OTP. Please try again.');
-                  }
-                }}
+                onClick={() => navigate('/contact')}
               >
-                Resend OTP
+                Contact support
               </Button>
             </div>
             <Button 
               className="w-full" 
-              disabled={otpValue.length !== 6}
-              onClick={handleOtpSubmit}
+              disabled={transferPin.length !== 4}
+              onClick={handlePinSubmit}
             >
               Confirm Transfer
             </Button>

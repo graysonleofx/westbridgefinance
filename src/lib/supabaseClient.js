@@ -9,4 +9,12 @@ if (!supabaseUrl || !supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
+export const createTemporarySupabaseClient = () => createClient(supabaseUrl, supabaseKey, {
+	auth: {
+		autoRefreshToken: false,
+		detectSessionInUrl: false,
+		persistSession: false,
+	},
+});
+
 export default supabase;

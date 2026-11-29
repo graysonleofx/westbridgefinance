@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Landmark, LockKeyhole, Menu, UserRoundPlus, X } from 'lucide-react';
 import './BankPages.css';
@@ -11,14 +11,26 @@ const navigation = ['Checking & Savings', 'Credit Cards', 'Loans', 'Mortgages', 
 
 function Brand() {
   return (
-    <Link to="/" className="bank-page-brand" aria-label="Alturas Finance home">
-      <img src="/lg.jpg" alt="Alturas Finance logo" width="100" height="100" />
+    <Link to="/" className="bank-page-brand" aria-label="West Bridge Finance home">
+      <span className="bank-page-brand-mark"><Landmark size={19} aria-hidden="true" /></span>
+      <span>West Bridge <strong>Finance</strong></span>
     </Link>
   );
 }
 
 const BankPageHeader = ({ page }: BankPageHeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
   const primaryAction = page === 'login'
     ? { label: 'Open an account', to: '/open-account' }
     : { label: 'Sign in', to: '/login' };
@@ -48,8 +60,27 @@ const BankPageHeader = ({ page }: BankPageHeaderProps) => {
           </button>
         </div>
       </div>
+      <button
+        type="button"
+        className={`bank-page-mobile-backdrop${menuOpen ? ' is-open' : ''}`}
+        onClick={() => setMenuOpen(false)}
+        aria-label="Close navigation"
+        tabIndex={menuOpen ? 0 : -1}
+      />
       <nav className={`bank-page-mobile-nav${menuOpen ? ' is-open' : ''}`} aria-label="Mobile navigation" aria-hidden={!menuOpen}>
-        {navigation.map((item) => <Link key={item} to="/#banking-categories" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>{item}<ArrowRight size={16} aria-hidden="true" /></Link>)}
+        <div className="bank-page-mobile-nav-head">
+          <span>Navigation</span>
+          <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
+        </div>
+        {navigation.map((item, index) => (
+          <Link key={item} to="/#banking-categories" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
+            <span>{String(index + 1).padStart(2, '0')}</span>{item}<ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        ))}
+        <div className="bank-page-mobile-nav-actions">
+          <Link to="/login" tabIndex={menuOpen ? 0 : -1}>Login</Link>
+          <Link to="/open-account" tabIndex={menuOpen ? 0 : -1}>Get Started <ArrowRight size={16} /></Link>
+        </div>
       </nav>
     </header>
   );

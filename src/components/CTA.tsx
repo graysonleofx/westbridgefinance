@@ -7,7 +7,7 @@ const CTA = () => {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center text-white space-y-8">
           <h2 className="text-4xl lg:text-6xl font-bold">
-            Explore the Alturas Finance{' '}
+            Explore West Bridge Finance{' '}
             <span className="text-transparent bg-gradient-accent bg-clip-text">
               UI Demo
             </span>
@@ -42,7 +42,7 @@ const CTA = () => {
               <div className="text-sm">Real transactions</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold">Alturas</div>
+              <div className="text-2xl font-bold">West Bridge</div>
               <div className="text-sm">Fictional product</div>
             </div>
           </div>

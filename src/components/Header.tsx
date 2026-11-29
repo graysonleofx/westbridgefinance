@@ -80,7 +80,7 @@ const Header = () => {
                   <Landmark className="h-5 w-5" aria-hidden="true" />
                 </div>
               </div>
-              <span className="text-xl font-bold text-primary group-hover:text-primary/80 transition-colors">Alturas Finance</span>
+              <span className="text-xl font-bold text-primary group-hover:text-primary/80 transition-colors">West Bridge Finance</span>
             </div>
           </div>
 

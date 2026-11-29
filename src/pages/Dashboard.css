@@ -136,3 +136,58 @@
   .dashboard-summary-card:not(.dashboard-summary-card-primary) .dashboard-summary-amount { font-size: 18px; }
   .dashboard-insights-grid { grid-template-columns: 1fr; }
 }
+
+/* Premium dark dashboard skin */
+.dashboard-shell {
+  background: #071b12;
+  color: #fff;
+  --background: 149 54% 7%;
+  --foreground: 140 15% 98%;
+  --card: 145 33% 12%;
+  --card-foreground: 140 15% 98%;
+  --popover: 145 33% 12%;
+  --popover-foreground: 140 15% 98%;
+  --primary: 140 68% 51%;
+  --primary-foreground: 149 54% 7%;
+  --secondary: 145 25% 16%;
+  --secondary-foreground: 140 15% 98%;
+  --muted: 145 25% 16%;
+  --muted-foreground: 140 11% 68%;
+  --accent: 145 72% 69%;
+  --accent-foreground: 149 54% 7%;
+  --border: 140 13% 20%;
+  --input: 140 13% 20%;
+  --ring: 140 68% 51%;
+  --gradient-primary: linear-gradient(135deg, #24d65a 0%, #17783a 100%);
+}
+.dashboard-topbar { border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(16,37,26,.96); }
+.dashboard-sidebar { border-right: 1px solid rgba(255,255,255,.08); background: #10251a; }
+.dashboard-sidebar-link { color: #a8b8ad; }
+.dashboard-sidebar-link:hover { background: #172d21; color: #fff; }
+.dashboard-sidebar-link.is-active { background: rgba(36,214,90,.12); color: #42e879; }
+.dashboard-sidebar-brand { color: #fff; }
+.dashboard-sidebar-brand svg { background: #24d65a; color: #071b12; }
+.dashboard-summary-card,
+.dashboard-transaction-card,
+.dashboard-credit-offer,
+.dashboard-insight-card,
+.dashboard-action-button { border-color: rgba(255,255,255,.08); background: #172d21; box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+.dashboard-summary-card-primary { background: linear-gradient(135deg, #24d65a, #14783a); }
+.dashboard-section-heading h2 { color: #fff; }
+.dashboard-section-heading p,
+.dashboard-summary-label,
+.dashboard-summary-caption,
+.dashboard-insight-label,
+.dashboard-insight-caption,
+.dashboard-transaction-meta { color: #a8b8ad; }
+.dashboard-summary-amount,
+.dashboard-insight-value,
+.dashboard-action-label,
+.dashboard-transaction-name { color: #fff; }
+.dashboard-action-icon,
+.dashboard-summary-icon { background: rgba(36,214,90,.11); color: #42e879; }
+.dashboard-filter-list { background: #10251a; }
+.dashboard-filter-button.is-active { background: #172d21; color: #42e879; }
+.dashboard-transaction-row { border-bottom-color: rgba(255,255,255,.07); }
+.dashboard-mobile-bottom-nav { border-top-color: rgba(255,255,255,.08); background: rgba(16,37,26,.98); }
+.dashboard-mobile-backdrop { background: rgba(0,0,0,.58); }

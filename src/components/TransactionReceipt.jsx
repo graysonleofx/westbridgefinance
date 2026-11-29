@@ -19,7 +19,7 @@ const TransactionReceipt = ({ type, formData, onClose }) => {
 
   const handleCopy = () => {
     const receiptText = `
-      Alturas Finance Demo - Simulated Transaction Receipt
+      West Bridge Finance Demo - Simulated Transaction Receipt
       Transaction ID: ${transactionId}
       Type: ${type === 'transfer' ? 'Money Transfer' : 'Withdrawal'}
       Date: ${timestamp}

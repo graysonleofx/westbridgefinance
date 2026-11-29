@@ -6,24 +6,23 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import TransactionProgress from '@/components/TransactionProgress';
 import PendingTransactionProgress from '../components/PendingTransactionProgress.jsx';
 import TransactionReceipt from '@/components/TransactionReceipt.jsx';
 import PendingTransactionReceipt from '@/components/PenndingTransactionReceipt.jsx';
 import { ArrowLeft, ArrowUpFromLine } from 'lucide-react';
+import SecurityPinField from '@/components/SecurityPinField';
 import supabase from '../lib/supabaseClient';
-import { sendOtp } from '../lib/sendOtp';
-import { verifyOtp } from '../lib/verifyOtp';
 import { sendTransactionSuccessEmail } from '@/services/emailService';
+import '@/components/BankPages.css';
 
 const Withdraw = () => {
   const navigate = useNavigate();
-  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [showPinModal, setShowPinModal] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
-  const [otpValue, setOtpValue] = useState('');
+  const [transferPin, setTransferPin] = useState('');
   const [userSession, setUserSession] = useState(null);
   const [selectedAccount, setSelectedAccount] = useState('');
   const [userAccount, setUserAccount] = useState(null);
@@ -110,7 +109,7 @@ const Withdraw = () => {
       alert('Insufficient funds.');
       document.getElementById('amount').style.borderColor = 'red';
       document.getElementById('amount').style.borderWidth = '2px';
-      setShowOtpModal(false);
+      setShowPinModal(false);
       setShowProgress(false);
       setShowReceipt(false);
       return;
@@ -118,36 +117,14 @@ const Withdraw = () => {
       alert('Minimum withdrawal is $10.');
       document.getElementById('amount').style.borderColor = 'red';
       document.getElementById('amount').style.borderWidth = '2px';
-      setShowOtpModal(false);
+      setShowPinModal(false);
       setShowProgress(false);
       setShowReceipt(false);
       return;
     }else {
       document.getElementById('amount').style.borderColor = '';
       document.getElementById('amount').style.borderWidth = '';
-      // Valid submission
-      console.log('Withdrawal Data:', { ...formData, fromAccount: selectedAccount, amount });
-
-      // try {
-      //   const sendRes = await sendOtp(userSession?.email);
-      //   console.log('sendOtp response:', sendRes);
-
-      //   if (!sendRes.success) {
-      //     alert(sendRes.message);
-      //     return;
-      //   }
-
-      //   // alert('OTP sent! Please check your email.');
-      //   setOtpValue('');
-      //   setShowOtpModal(true);
-      // } catch (err) {
-      //   console.error('Error sending OTP:', err);
-      //   alert('Failed to send OTP. Please try again.');
-      // }
-
-
-      setOtpValue('');
-      // setShowOtpModal(true);
+      setTransferPin('');
 
     }
   };
@@ -158,8 +135,8 @@ const Withdraw = () => {
   const openConfirmModal = () => {
     // enable the confirm modal and re-enable button states if needed
     setShowConfirmModal(true);
-    // ensure OTP modal is closed until user confirms
-    setShowOtpModal(false);
+    // Keep the PIN modal closed until the withdrawal details are confirmed.
+    setShowPinModal(false);
   };
 
   const closeConfirmModal = () => {
@@ -168,53 +145,37 @@ const Withdraw = () => {
     document.getElementById('proceedWithdrawBtn').disabled = false;
     document.getElementById('proceedWithdrawBtn').textContent = 'Proceed to Withdraw';
   }
-  const handleConfirmAndSendOtp = async () => {
+  const handleConfirmWithdrawal = async () => {
     if (!userSession?.email) {
       alert('User session not found. Please login again.');
       return;
     }
-    const confirmBtn = document.getElementById('confirmAndSendOtpBtn');
+    const confirmBtn = document.getElementById('confirmTransactionBtn');
 
     const amount = parseFloat(formData.amount);
-    // Validate balance again before sending OTP
+    // Validate withdrawal details again before requesting the PIN.
     if (!selectedAccount || isNaN(amount) || amount <= 0) {
       alert('Invalid withdrawal details. Please check and try again.');
       closeConfirmModal();
       if (confirmBtn) {
         confirmBtn.disabled = false;
-        confirmBtn.textContent = 'Confirm and Send OTP';
+        confirmBtn.textContent = 'Confirm & Continue';
       }
       return;
     }
     // disable confirm button to prevent multiple clicks
     if (confirmBtn) {
       confirmBtn.disabled = true;
-      confirmBtn.textContent = 'Sending OTP...';
+      confirmBtn.textContent = 'Continue...';
     }
 
-    try {
-      const sendRes = await sendOtp(userSession?.email);
-      console.log('sendOtp response:', sendRes);
-
-      if (!sendRes.success) {
-        alert(sendRes.message);
-
-        // re-enable confirm button
-        if (confirmBtn) {
-          confirmBtn.disabled = false;
-          confirmBtn.textContent = 'Confirm and Send OTP';
-        }
-        return;
-      }
-
-      // alert('OTP sent! Please check your email.');
-      setOtpValue('');
-      setShowOtpModal(true);
-      closeConfirmModal();
-    } catch (err) {
-      console.error('Error sending OTP:', err);
-      alert('Failed to send OTP. Please try again.');
+    if (confirmBtn) {
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = 'Confirm & Continue';
     }
+    setTransferPin('');
+    setShowConfirmModal(false);
+    setShowPinModal(true);
   };
 
   // inject a small script so the existing form submit opens the confirm modal
@@ -223,7 +184,7 @@ const Withdraw = () => {
     const form = document.querySelector('form');
     if (!form) return;
     const onSubmit = (e) => {
-      // Prevent the current submit handler from immediately sending OTP
+      // Intercept the form submission so confirmation happens first.
       e.preventDefault();
 
       // Basic client-side validations
@@ -246,12 +207,9 @@ const Withdraw = () => {
     return () => form.removeEventListener('submit', onSubmit);
   }, [formData, selectedAccount, balance, userSession]);
 
-  {/* // OTP Verification & Withdrawal Handler */}
-
-  // Verify OTP and process withdrawal
-  const handleOtpSubmit = async () => {
-    if (otpValue.length !== 6) {
-      alert('Please enter a valid 6-digit OTP.');
+  const handlePinSubmit = async () => {
+    if (transferPin.length !== 4) {
+      alert('Please enter your 4-digit transfer PIN.');
       return;
     }
     if (!userSession?.email) {
@@ -274,21 +232,13 @@ const Withdraw = () => {
         return;
       }
 
-      const res = await verifyOtp(userSession.email, otpValue);
-
-      if (!res.success) {
-        alert(res.message || 'Invalid OTP. Please try again.');
-        return;
-      }
-
-      // alert('OTP verified! Processing your withdrawal.');
-
       const amount = parseFloat(formData.amount);
 
       // If the account is blocked or pending by an admin, do not write
       // a pending transaction or shift balances. Show a locked-account support dialog instead.
       if (userAccount?.status === 'blocked' || userAccount?.status === 'pending') {
-        setShowOtpModal(false);
+        setTransferPin('');
+        setShowPinModal(false);
         setShowProgress(false);
         setShowReceipt(false);
         setShowPendingReceipt(false);
@@ -308,8 +258,15 @@ const Withdraw = () => {
         p_swift_code: formData.swiftCode?.trim(),
         p_bank_name: formData.bankName,
         p_note: formData.note || null,
+        p_transfer_pin: transferPin,
       });
       if (withdrawalError) throw withdrawalError;
+      setTransferPin('');
+      if (!transaction) {
+        transactionSubmissionInProgress.current = false;
+        alert('The transfer PIN is incorrect or temporarily locked. Please try again or contact support.');
+        return;
+      }
 
       const updatedBalance = {
         ...balance,
@@ -368,6 +325,7 @@ const Withdraw = () => {
       }, 3000);
 
     } catch (err) {
+      setTransferPin('');
       transactionSubmissionInProgress.current = false;
       console.error('Error in withdrawal:', err);
       alert(err?.message || 'Withdrawal failed. Please try again.');
@@ -376,7 +334,7 @@ const Withdraw = () => {
 
 
   const proceedToProgress = () => {
-    setShowOtpModal(false);
+    setShowPinModal(false);
     setShowProgress(true);
   };
 
@@ -391,7 +349,7 @@ const Withdraw = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="banking-workspace-page min-h-screen bg-background text-foreground">
       {/* Header */}
       <header className="bg-card border-b px-4 py-4 flex items-center">
         <Button variant="ghost" size="icon" onClick={() => navigate('/dashboard')}>
@@ -561,7 +519,7 @@ const Withdraw = () => {
 
           <div className="space-y-4">
             <div className="text-sm text-muted-foreground">
-              Review the withdraw details below before confirming. An OTP will be sent to your email.
+              Review the withdrawal details below before confirming. A 6-digit security PIN is required.
             </div>
 
             <div className="grid grid-cols-1 gap-2">
@@ -614,73 +572,39 @@ const Withdraw = () => {
               <Button variant="outline" className="w-full" onClick={closeConfirmModal}>
                 Cancel
               </Button>
-              <Button className="w-full" onClick={handleConfirmAndSendOtp} id="confirmAndSendOtpBtn">
-                Confirm & Send OTP
+              <Button className="w-full" onClick={handleConfirmWithdrawal} id="confirmTransactionBtn">
+                Confirm & Continue
               </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* OTP Modal */}
-      <Dialog open={showOtpModal} onOpenChange={setShowOtpModal}>
-        <DialogContent className="sm:max-w-md">
+      <Dialog open={showPinModal} onOpenChange={setShowPinModal}>
+        <DialogContent className="alturas-auth-dialog sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Verify Withdrawal</DialogTitle>
+            <DialogTitle>Confirm transfer PIN</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-center">
             <p className="text-sm text-muted-foreground">
-              Enter the OTP sent to your email to confirm this withdrawal
+              Enter your 4-digit transfer PIN to authorize this withdrawal.
             </p>
-            <div className="flex justify-center">
-              <InputOTP
-                maxLength={6}
-                value={otpValue}
-                onChange={(value) => setOtpValue(value)}
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
-            </div>
+            <SecurityPinField id="withdraw-confirmation-pin" label="Transfer PIN" length={4} value={transferPin} onChange={setTransferPin} />
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">Didn't receive the email?</p>
+              <p className="text-sm text-muted-foreground">Forgot your PIN?</p>
               <Button
                 className="text-sm hover:underline hover:bg-secondary hover:text-primary"
-                id="resendOtpBtn"
                 variant="ghost"
                 size="sm"
-                onClick={async () => {
-                  if (!userSession?.email) {
-                    alert('User session not found. Please login again.');
-                    return;
-                  }
-                  try {
-                    const res = await sendOtp(userSession.email);
-                    if (res?.success) {
-                      setOtpValue('');
-                      alert('OTP resent to your email.');
-                    } else {
-                      alert(res?.message || 'Failed to resend OTP. Please try again.');
-                    }
-                  } catch (err) {
-                    console.error('Resend OTP error:', err);
-                    alert('Failed to resend OTP. Please try again.');
-                  }
-                }}
+                onClick={() => navigate('/contact')}
               >
-                Resend OTP
+                Contact support
               </Button>
             </div>
             <Button 
               className="w-full" 
-              disabled={otpValue.length !== 6}
-              onClick={handleOtpSubmit}
+              disabled={transferPin.length !== 4}
+              onClick={handlePinSubmit}
             >
               Confirm Withdrawal
             </Button>

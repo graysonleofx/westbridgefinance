@@ -157,3 +157,13 @@ All colors MUST be HSL.
     cursor: pointer;
   }
 }
+
+/* Premium fintech shared palette */
+:root {
+  --premium-forest: #071b12;
+  --premium-secondary: #10251a;
+  --premium-card: #172d21;
+  --premium-green: #24d65a;
+  --premium-green-light: #42e879;
+  --premium-muted: #a8b8ad;
+}

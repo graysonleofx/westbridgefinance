@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import OpenAccount from "./pages/OpenAccount.jsx";
 import Login from "./pages/Login.jsx";
+import ForgotPassword from "./pages/ForgotPassword.jsx";
+import ResetPassword from "./pages/ResetPassword.jsx";
 import ContactUs from "./pages/contact.jsx";
 import AboutUs from "./pages/about-us.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
@@ -28,12 +30,14 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         {/* <div className="demo-banner" role="note">
-          Alturas Finance is a banking interface concept created for educational and portfolio purposes. It is not a financial institution and does not provide real financial services.
+          West Bridge Finance is a banking interface concept created for educational and portfolio purposes. It is not a financial institution and does not provide real financial services.
         </div> */}
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/open-account" element={<OpenAccount />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/transfer" element={<Transfer />} />
           <Route path="/withdraw" element={<Withdraw />} />

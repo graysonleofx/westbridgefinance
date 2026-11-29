@@ -1,30 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { Lock, Eye, EyeOff, ShieldAlert, Headphones } from 'lucide-react';
-import supabase from '@/lib/supabaseClient';
-import {sendOtp} from '../lib/sendOtp'
-import { verifyOtp } from '../lib/verifyOtp';
-import BankPageHeader from '@/components/BankPageHeader';
+import SecurityPinField from '@/components/SecurityPinField';
+import supabase, { createTemporarySupabaseClient } from '@/lib/supabaseClient';
 import { useToast } from '@/hooks/use-toast';
 
 const Login = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [showPassword, setShowPassword] = useState(false);
-  const [showLoginOtp, setShowLoginOtp] = useState(false);
+  const [showLoginPin, setShowLoginPin] = useState(false);
+  const [showPinSetup, setShowPinSetup] = useState(false);
+  const [isPinProcessing, setIsPinProcessing] = useState(false);
   const [showRestrictionDialog, setShowRestrictionDialog] = useState(false);
-  const [otpValue, setOtpValue] = useState('');
+  const [loginPin, setLoginPin] = useState('');
+  const [loginPinConfirm, setLoginPinConfirm] = useState('');
+  const [transferPin, setTransferPin] = useState('');
+  const [transferPinConfirm, setTransferPinConfirm] = useState('');
+  const [pinStatus, setPinStatus] = useState({ login_pin_set: false, transfer_pin_set: false });
   const [formData, setFormData] = useState({
     emailOrPhone: '',
     password: ''
   });
   const [user, setUser] = useState(null);
+  const pendingAuthClient = useRef(null);
   const [errorMessage, setErrorMessage] = useState('');
   const [userSession, setUserSession] = useState(null);
 
@@ -54,7 +58,16 @@ const Login = () => {
 
     document.getElementById('login-button').innerText = 'Logging in...';
 
-    const { data, error } = await supabase.auth.signInWithPassword({
+    const { error: existingSessionError } = await supabase.auth.signOut();
+    if (existingSessionError) {
+      toast({ title: 'Unable to start sign in', description: existingSessionError.message, variant: 'destructive' });
+      document.getElementById('login-button').disabled = false;
+      document.getElementById('login-button').innerText = 'Log In Securely';
+      return;
+    }
+
+    const temporaryClient = createTemporarySupabaseClient();
+    const { data, error } = await temporaryClient.auth.signInWithPassword({
       email,
       password
     });
@@ -62,14 +75,16 @@ const Login = () => {
     const user = data?.user
 
     if(user) {
-      const { data: account, error: accountError } = await supabase
+      pendingAuthClient.current = temporaryClient;
+      const { data: account, error: accountError } = await temporaryClient
         .from('accounts')
         .select('status')
         .eq('id', user.id)
         .maybeSingle();
 
       if (accountError || !account || account.status === 'blocked') {
-        const { error: signOutError } = await supabase.auth.signOut();
+        const { error: signOutError } = await temporaryClient.auth.signOut();
+        pendingAuthClient.current = null;
         if (signOutError) {
           console.error('Failed to sign out user after account access check:', signOutError);
         }
@@ -96,29 +111,35 @@ const Login = () => {
         return;
       }
 
-      // User is logged in
       setUser(user);
-      // Send OTP for verification
-      const otpResponse = await sendOtp(email);
-      if (!otpResponse.success) {
-        toast({ description: 'Failed to send OTP. Please try again.', duration: 4000 });
+      const { data: currentPinStatus, error: pinStatusError } = await temporaryClient.rpc('get_account_pin_status');
+      if (pinStatusError || !currentPinStatus) {
+        await temporaryClient.auth.signOut();
+        pendingAuthClient.current = null;
+        toast({
+          title: 'Unable to verify PIN setup',
+          description: pinStatusError?.message || 'Please try again.',
+          variant: 'destructive',
+        });
         document.getElementById('login-button').disabled = false;
         document.getElementById('login-button').innerText = 'Log In Securely';
         return;
       }
-      setOtpValue('');
-      setShowLoginOtp(true);
+      setPinStatus(currentPinStatus);
+      setLoginPin('');
+      setShowPinSetup(!currentPinStatus.login_pin_set || !currentPinStatus.transfer_pin_set);
+      setShowLoginPin(currentPinStatus.login_pin_set && currentPinStatus.transfer_pin_set);
     } else {
       const errorMsg = error?.message || "Unknown error occurred";
       toast({ description: errorMsg, duration: 4000 });
       setErrorMessage(errorMsg);
-      if (error.message.includes("User not found")) {
+      if (error?.message?.includes("User not found")) {
         // Handle user not found error
         setErrorMessage("User not found. Please check your email or phone number.");
         document.getElementById('login-button').disabled = false;
         document.getElementById('login-button').innerText = 'Log In Securely';
         navigate('/open-account');
-      } else if (error.message.includes("Invalid login credentials")) {
+      } else if (error?.message?.includes("Invalid login credentials")) {
         setErrorMessage("Invalid login credentials. Please try again.");
         document.getElementById('login-button').disabled = false;
         document.getElementById('login-button').innerText = 'Log In Securely';
@@ -136,49 +157,129 @@ const Login = () => {
     document.getElementById('login-button').disabled = false;
     document.getElementById('login-button').innerText = 'Log In Securely';
 
-    // const user = data?.user;
-    // if (!user) {
-    //   toast({ description: 'User not found', duration: 4000 });
-    //   return;
-    // }
-
-    // Show OTP verification after successful login
-    // setShowLoginOtp(true);
   };
 
-  const handleOtpSubmit = async () => {
-    if (!otpValue || otpValue.length !== 6) {
-      toast({ description: 'Please enter a valid 6-digit OTP', duration: 4000 });
+  const finishLogin = async () => {
+    const temporaryClient = pendingAuthClient.current;
+    if (!temporaryClient) {
+      toast({ description: 'Your sign-in session expired. Please sign in again.', variant: 'destructive' });
       return;
     }
 
-    if(!user) {
-      toast({ description: 'User not found. Please login again.', duration: 4000 });
-      setShowLoginOtp(false);
+    const { data: { session }, error: sessionError } = await temporaryClient.auth.getSession();
+    if (sessionError || !session) {
+      toast({ title: 'Unable to complete sign in', description: sessionError?.message || 'Please sign in again.', variant: 'destructive' });
+      await temporaryClient.auth.signOut();
+      pendingAuthClient.current = null;
       return;
     }
 
+    const { data: authData, error: setSessionError } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    });
+    if (setSessionError || !authData.user) {
+      toast({ title: 'Unable to complete sign in', description: setSessionError?.message || 'Please try again.', variant: 'destructive' });
+      await temporaryClient.auth.signOut();
+      pendingAuthClient.current = null;
+      return;
+    }
+
+    const authenticatedUser = authData.user || user;
+    pendingAuthClient.current = null;
+    localStorage.setItem('userSession', JSON.stringify(authenticatedUser));
+    setUser(authenticatedUser);
+    setUserSession(authenticatedUser);
+    toast({ description: 'Login successful! Redirecting to dashboard...', duration: 4000 });
+    setShowLoginPin(false);
+    setShowPinSetup(false);
+    setTimeout(() => navigate('/dashboard'), 200);
+  };
+
+  const handlePinSetup = async () => {
+    if (!pinStatus.login_pin_set && !/^\d{6}$/.test(loginPin)) {
+      toast({ description: 'Enter a 6-digit login PIN.', variant: 'destructive' });
+      return;
+    }
+    if (!pinStatus.login_pin_set && loginPin !== loginPinConfirm) {
+      toast({ description: 'Login PIN entries do not match.', variant: 'destructive' });
+      return;
+    }
+    if (!pinStatus.transfer_pin_set && !/^\d{4}$/.test(transferPin)) {
+      toast({ description: 'Enter a 4-digit transfer PIN.', variant: 'destructive' });
+      return;
+    }
+    if (!pinStatus.transfer_pin_set && transferPin !== transferPinConfirm) {
+      toast({ description: 'Transfer PIN entries do not match.', variant: 'destructive' });
+      return;
+    }
+    if (!pinStatus.login_pin_set && !pinStatus.transfer_pin_set && loginPin === transferPin) {
+      toast({ description: 'Choose different login and transfer PINs.', variant: 'destructive' });
+      return;
+    }
+
+    setIsPinProcessing(true);
     try {
-      const verificationResponse = await verifyOtp(user.email, otpValue);
+      const temporaryClient = pendingAuthClient.current;
+      if (!temporaryClient) throw new Error('Your sign-in session expired. Please sign in again.');
+      const { error } = await temporaryClient.rpc('set_missing_account_pins', {
+        p_login_pin: pinStatus.login_pin_set ? null : loginPin,
+        p_transfer_pin: pinStatus.transfer_pin_set ? null : transferPin,
+      });
+      if (error) throw error;
 
-      if (!verificationResponse.success) {
-        toast({ description: 'Invalid OTP. Please try again.', duration: 4000 });
+      setPinStatus({ login_pin_set: true, transfer_pin_set: true });
+      setLoginPin('');
+      setLoginPinConfirm('');
+      setTransferPin('');
+      setTransferPinConfirm('');
+      await finishLogin();
+    } catch (error) {
+      toast({ title: 'Unable to set your PINs', description: error?.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setIsPinProcessing(false);
+    }
+  };
+
+  const handleLoginPinSubmit = async () => {
+    if (!/^\d{6}$/.test(loginPin)) {
+      toast({ description: 'Enter your 6-digit login PIN.', variant: 'destructive' });
+      return;
+    }
+    if (!user) {
+      toast({ description: 'Your sign-in session is missing. Please sign in again.', variant: 'destructive' });
+      setShowLoginPin(false);
+      return;
+    }
+
+    setIsPinProcessing(true);
+    try {
+      const temporaryClient = pendingAuthClient.current;
+      if (!temporaryClient) throw new Error('Your sign-in session expired. Please sign in again.');
+      const { data, error } = await temporaryClient.rpc('verify_login_pin', { p_pin: loginPin });
+      if (error) throw error;
+      if (data?.locked) {
+        setLoginPin('');
+        toast({ title: 'PIN temporarily locked', description: 'Too many incorrect attempts. Try again in 15 minutes or contact support.', variant: 'destructive' });
         return;
       }
-
-      localStorage.setItem('userSession', JSON.stringify(user));
-      setUser(user);
-
-
-      // OTP is valid, proceed to dashboard
-      toast({ description: 'Login successful! Redirecting to dashboard...', duration: 4000 });
-      setShowLoginOtp(false);
-      
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 200);
+      if (data?.not_configured) {
+        setPinStatus({ ...pinStatus, login_pin_set: false });
+        setShowLoginPin(false);
+        setShowPinSetup(true);
+        return;
+      }
+      if (!data?.verified) {
+        setLoginPin('');
+        toast({ description: 'Incorrect PIN. Please try again.', variant: 'destructive' });
+        return;
+      }
+      setLoginPin('');
+      await finishLogin();
     } catch (error) {
-      toast({ description: 'OTP verification failed. Please try again.', duration: 4000 });
+      toast({ title: 'Unable to verify PIN', description: error?.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setIsPinProcessing(false);
     }
   };
 
@@ -190,13 +291,13 @@ const Login = () => {
   }, [])
 
   return (
-    <div className="alturas-page">
-      <BankPageHeader page="login" />
+    <div className="alturas-page alturas-auth-page">
+      {/* <BankPageHeader page="login" /> */}
       <main className="alturas-page-content alturas-auth-layout">
           <Card className="alturas-auth-panel">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl text-primary">Welcome Back</CardTitle>
-              <CardDescription>Sign in to the Alturas Finance</CardDescription>
+              <CardDescription>Sign in to West Bridge Finance</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={ (e) => {
@@ -252,7 +353,7 @@ const Login = () => {
 
               <div className="mt-6 space-y-4">
                 <div className="text-center">
-                  <Button variant="link" className="text-sm">
+                  <Button variant="link" className="text-sm" onClick={() => navigate('/forgot-password')}>
                     Forgot Password?
                   </Button>
                 </div>
@@ -274,9 +375,9 @@ const Login = () => {
           </Card>
       </main>
 
-      {/* Login OTP Modal */}
+      {/* Account restriction dialog */}
       <Dialog open={showRestrictionDialog} onOpenChange={setShowRestrictionDialog}>
-        <DialogContent className="overflow-hidden p-0 sm:max-w-md">
+        <DialogContent className="alturas-auth-dialog overflow-hidden p-0 sm:max-w-md">
           <div className="bg-destructive/5 px-6 pb-5 pt-7 text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
               <ShieldAlert className="h-7 w-7" aria-hidden="true" />
@@ -310,64 +411,76 @@ const Login = () => {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={showLoginOtp} onOpenChange={setShowLoginOtp}>
-        <DialogContent className="sm:max-w-md">
+      <Dialog
+        open={showPinSetup}
+        onOpenChange={(open) => {
+          setShowPinSetup(open);
+          if (!open) {
+            pendingAuthClient.current = null;
+            setUser(null);
+            setLoginPin('');
+            setTransferPin('');
+          }
+        }}
+      >
+        <DialogContent className="alturas-auth-dialog sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Verify Login</DialogTitle>
+            <DialogTitle>Set up your security PINs</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 text-center">
+          <div className="space-y-5">
             <p className="text-sm text-muted-foreground">
-              Enter the OTP sent to your email to access your dashboard
+              {pinStatus.login_pin_set || pinStatus.transfer_pin_set
+                ? 'Finish setting up the PINs needed to protect sign-in and transactions.'
+                : 'Create a 6-digit login PIN and a separate 4-digit transfer PIN.'}
             </p>
-            <div className="flex justify-center">
-              <InputOTP
-                maxLength={6}
-                value={otpValue}
-                onChange={(value) => setOtpValue(value)}
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
+            {!pinStatus.login_pin_set && (
+              <>
+                <SecurityPinField id="setup-login-pin" label="Create login PIN" value={loginPin} onChange={setLoginPin} />
+                <SecurityPinField id="setup-login-pin-confirm" label="Confirm login PIN" value={loginPinConfirm} onChange={setLoginPinConfirm} />
+              </>
+            )}
+            {!pinStatus.transfer_pin_set && (
+              <>
+                <SecurityPinField id="setup-transfer-pin" label="Create transfer PIN" length={4} value={transferPin} onChange={setTransferPin} />
+                <SecurityPinField id="setup-transfer-pin-confirm" label="Confirm transfer PIN" length={4} value={transferPinConfirm} onChange={setTransferPinConfirm} />
+              </>
+            )}
+            <div className="flex items-start gap-2 text-xs text-muted-foreground">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <span>PINs are hashed on the server and never saved in browser storage.</span>
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-muted-foreground">Didn't receive the email?</p>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={async () => {
-                  if (!user?.email) {
-                    alert('User session not found. Please login again.');
-                    return;
-                  }
-                  try {
-                    const res = await sendOtp(user.email);
-                    if (res?.success) {
-                      setOtpValue('');
-                      alert('OTP resent to your email.');
-                    } else {
-                      alert(res?.message || 'Failed to resend OTP. Please try again.');
-                    }
-                  } catch (err) {
-                    console.error('Resend OTP error:', err);
-                    alert('Failed to resend OTP. Please try again.');
-                  }
-                }}
-              >
-                Resend OTP
-              </Button>
-            </div>
-            <Button 
-              className="w-full" 
-              disabled={otpValue.length !== 6}
-              onClick={handleOtpSubmit}
-            >
-              Verify & Login
+            <Button className="alturas-primary-button w-full" disabled={isPinProcessing} onClick={handlePinSetup}>
+              {isPinProcessing ? 'Saving PINs...' : 'Save PINs & Continue'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={showLoginPin}
+        onOpenChange={(open) => {
+          setShowLoginPin(open);
+          if (!open) {
+            pendingAuthClient.current = null;
+            setUser(null);
+            setLoginPin('');
+          }
+        }}
+      >
+        <DialogContent className="alturas-auth-dialog sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Enter your login PIN</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-5 text-center">
+            <p className="text-sm text-muted-foreground">
+              Confirm your identity with your 6-digit PIN to continue to your dashboard.
+            </p>
+            <SecurityPinField id="login-security-pin" label="Login PIN" value={loginPin} onChange={setLoginPin} />
+            <Button className="alturas-primary-button w-full" disabled={loginPin.length !== 6 || isPinProcessing} onClick={handleLoginPinSubmit}>
+              {isPinProcessing ? 'Verifying...' : 'Verify & Login'}
+            </Button>
+            <Button variant="link" className="text-sm text-primary" onClick={() => navigate('/contact')}>
+              Forgot your PIN? Contact support
             </Button>
           </div>
         </DialogContent>

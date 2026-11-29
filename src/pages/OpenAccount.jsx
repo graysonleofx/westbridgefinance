@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
+import SecurityPinField from '@/components/SecurityPinField';
 import BankPageHeader from '@/components/BankPageHeader';
 import supabase from '../lib/supabaseClient';
 import {useToast} from '@/hooks/use-toast';
@@ -25,6 +26,14 @@ const OpenAccount = () => {
     confirmPassword: '',
     referralCode: ''
   });
+  const [securityPins, setSecurityPins] = useState({
+    loginPin: '',
+    confirmLoginPin: '',
+    transferPin: '',
+    confirmTransferPin: '',
+  });
+  const [pinSetupOpen, setPinSetupOpen] = useState(false);
+  const [pinSetupSubmitting, setPinSetupSubmitting] = useState(false);
   const [accountCreated, setAccountCreated] = useState(false);
   const [generatedAccountNumber, setGeneratedAccountNumber] = useState('');
 
@@ -49,7 +58,6 @@ const OpenAccount = () => {
       toast({ title: "Error", description: "Password must be at least 8 characters", variant: "destructive" });
       return;
     }
-
     // Required fields
     if (!formData.fullName || !formData.email || !formData.phone || !formData.dateOfBirth) {
       toast({ title: "Error", description: "Please fill in all required fields", variant: "destructive" });
@@ -109,7 +117,7 @@ const OpenAccount = () => {
         localStorage.setItem('referralUsed', formData.referralCode);
       }
 
-      setAccountCreated(true);
+      setPinSetupOpen(true);
     } catch (err) {
       console.error('Exception:', err);
       if (err?.error) console.error('Inner error:', JSON.stringify(err.error, null, 2));
@@ -123,6 +131,48 @@ const OpenAccount = () => {
       document.getElementById('openAccountButton').innerText = 'Open Account';
     }
   };  
+
+  const handleSaveSecurityPins = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(securityPins.loginPin) || !/^\d{4}$/.test(securityPins.transferPin)) {
+      toast({ title: "Invalid PIN", description: "The login PIN must contain 6 digits and the transfer PIN must contain 4 digits.", variant: "destructive" });
+      return;
+    }
+    if (securityPins.loginPin !== securityPins.confirmLoginPin || securityPins.transferPin !== securityPins.confirmTransferPin) {
+      toast({ title: "PINs do not match", description: "Check each PIN and its confirmation.", variant: "destructive" });
+      return;
+    }
+    if (securityPins.loginPin === securityPins.transferPin) {
+      toast({ title: "Choose different PINs", description: "Your login and transfer PINs must be different.", variant: "destructive" });
+      return;
+    }
+
+    setPinSetupSubmitting(true);
+    try {
+      const { error } = await supabase.rpc('set_missing_account_pins', {
+        p_login_pin: securityPins.loginPin,
+        p_transfer_pin: securityPins.transferPin,
+      });
+      if (error) throw error;
+
+      setSecurityPins({
+        loginPin: '',
+        confirmLoginPin: '',
+        transferPin: '',
+        confirmTransferPin: '',
+      });
+      setPinSetupOpen(false);
+      setAccountCreated(true);
+    } catch (error) {
+      toast({
+        title: "Unable to save security PINs",
+        description: error?.message || "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setPinSetupSubmitting(false);
+    }
+  };
 
 
   const proceedToDashboard = () => {
@@ -150,6 +200,31 @@ const OpenAccount = () => {
 
   };
 
+  const handlePinSetupOpenChange = async (open) => {
+    if (open) {
+      setPinSetupOpen(true);
+      return;
+    }
+    if (pinSetupSubmitting) return;
+
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast({
+        title: "Unable to cancel PIN setup",
+        description: error.message,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setPinSetupOpen(false);
+    toast({
+      title: "PIN setup required",
+      description: "Sign in to finish setting up your security PINs.",
+    });
+    navigate('/login', { replace: true });
+  };
+
   // const proceedToDashboard = async () => {
   //   const { data: profile, error } = await supabase
   //     .from('accounts')
@@ -165,13 +240,13 @@ const OpenAccount = () => {
   // };
 
   return (
-    <div className="alturas-page">
-      <BankPageHeader page="signup" />
+    <div className="alturas-page alturas-auth-page">
+      {/* <BankPageHeader page="signup" /> */}
       <main className="alturas-page-content alturas-auth-layout">
           <Card className="alturas-auth-panel">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl text-primary">Create Your Profile</CardTitle>
-              <CardDescription>Create a profile on Alturas Finance and get started with our services.</CardDescription>
+              <CardDescription>Create a profile on West Bridge Finance and get started with our services.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -322,8 +397,72 @@ const OpenAccount = () => {
             </CardContent>
           </Card>
       </main>
+      <Dialog open={pinSetupOpen} onOpenChange={handlePinSetupOpenChange}>
+        <DialogContent className="alturas-auth-dialog max-h-[92dvh] w-[calc(100%-1rem)] max-w-3xl overflow-y-auto rounded-2xl p-4 shadow-2xl sm:w-[calc(100%-2rem)] sm:p-7">
+          <DialogHeader className="space-y-2">
+            <p className="security-pin-step-label">Step 2 of 2 · Secure your account</p>
+            <DialogTitle className="text-xl font-bold sm:text-2xl">Create your security PINs</DialogTitle>
+            <DialogDescription>
+              Set up separate PINs before we confirm your new account.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSaveSecurityPins} className="mt-4 space-y-5">
+            <div className="security-pin-setup-grid">
+              <section className="security-pin-card">
+                <div className="security-pin-card-heading">
+                  <span className="security-pin-card-number">01</span>
+                  <div>
+                    <h3>Login PIN</h3>
+                    <p>6 digits · Used after your password</p>
+                  </div>
+                </div>
+              <SecurityPinField
+                id="loginPin"
+                label="Create login PIN"
+                value={securityPins.loginPin}
+                onChange={(value) => setSecurityPins(previous => ({ ...previous, loginPin: value }))}
+              />
+              <SecurityPinField
+                id="confirmLoginPin"
+                label="Confirm login PIN"
+                value={securityPins.confirmLoginPin}
+                onChange={(value) => setSecurityPins(previous => ({ ...previous, confirmLoginPin: value }))}
+              />
+              </section>
+              <section className="security-pin-card">
+                <div className="security-pin-card-heading">
+                  <span className="security-pin-card-number">02</span>
+                  <div>
+                    <h3>Transfer PIN</h3>
+                    <p>4 digits · Authorizes transfers and withdrawals</p>
+                  </div>
+                </div>
+              <SecurityPinField
+                id="transferPin"
+                label="Create transfer PIN"
+                length={4}
+                value={securityPins.transferPin}
+                onChange={(value) => setSecurityPins(previous => ({ ...previous, transferPin: value }))}
+              />
+              <SecurityPinField
+                id="confirmTransferPin"
+                label="Confirm transfer PIN"
+                length={4}
+                value={securityPins.confirmTransferPin}
+                onChange={(value) => setSecurityPins(previous => ({ ...previous, confirmTransferPin: value }))}
+              />
+              </section>
+            </div>
+            <p className="security-pin-dialog-note"><Lock size={16} aria-hidden="true" /> Both PINs are securely hashed and never saved in browser storage.</p>
+            <Button type="submit" className="alturas-primary-button w-full" disabled={pinSetupSubmitting}>
+              {pinSetupSubmitting ? 'Saving PINs...' : 'Save PINs & Continue'}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={accountCreated}>
-        <DialogContent className="w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 p-0 shadow-2xl">
+        <DialogContent className="alturas-auth-dialog w-[calc(100%-2rem)] max-w-md rounded-2xl border-0 p-0 shadow-2xl">
           <div className="px-5 pb-6 pt-8 text-center sm:px-8 sm:pb-8">
             <DialogHeader className="items-center space-y-3">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 ring-8 ring-emerald-50/60">

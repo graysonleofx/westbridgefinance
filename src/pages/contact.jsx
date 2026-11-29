@@ -95,7 +95,7 @@ const ContactUs = () => {
           {/* Form card */}
           <div className="alturas-contact-panel">
             <h1 className="alturas-contact-title">Contact us</h1>
-            <p className="alturas-contact-intro">This sample contact page is part of the Alturas Finance portfolio demo. Do not submit sensitive or financial information.</p>
+            <p className="alturas-contact-intro">This sample contact page is part of the West Bridge Finance portfolio demo. Do not submit sensitive or financial information.</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>

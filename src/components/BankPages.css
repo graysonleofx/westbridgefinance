@@ -14,7 +14,7 @@
 .bank-page-header *,
 .alturas-page,
 .alturas-page * { box-sizing: border-box; }
-.bank-page-header { position: relative; z-index: 5; background: var(--bank-page-navy); color: #fff; font-family: 'DM Sans', 'Segoe UI', sans-serif; }
+.bank-page-header { position: relative; z-index: 100; background: var(--bank-page-navy); color: #fff; font-family: 'DM Sans', 'Segoe UI', sans-serif; }
 .bank-page-header a { color: inherit; text-decoration: none; }
 .bank-page-header a:focus-visible,
 .bank-page-header button:focus-visible { outline: 3px solid var(--bank-page-primary); outline-offset: 3px; }
@@ -24,6 +24,7 @@
 .bank-page-header-main { width: min(1200px, 100%); min-height: 76px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .bank-page-brand { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; color: #fff !important; font-size: 22px; font-weight: 700; white-space: nowrap; }
 .bank-page-brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--bank-page-primary); color: #fff; }
+.bank-page-brand strong { color: #42e879; font-weight: 700; }
 .bank-page-desktop-nav { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 16px; }
 .bank-page-desktop-nav a { position: relative; display: flex; min-height: 76px; align-items: center; color: #e2e8f0; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .bank-page-desktop-nav a::after { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--bank-page-primary); content: ''; transform: scaleX(0); transition: transform 180ms ease; }
@@ -95,9 +96,18 @@
 @media (max-width: 1100px) {
   .bank-page-desktop-nav { display: none; }
   .bank-page-menu-toggle { display: grid; }
-  .bank-page-mobile-nav { display: block; max-height: 0; overflow: hidden; border-top: 1px solid transparent; transition: max-height 220ms ease, border-color 180ms ease; }
-  .bank-page-mobile-nav a { min-height: 45px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid var(--bank-page-border); color: var(--bank-page-text); font-size: 14px; }
-  .bank-page-mobile-nav.is-open { max-height: 270px; border-color: var(--bank-page-border); }
+  .bank-page-mobile-backdrop { position: fixed; inset: 0; z-index: 49; display: block; border: 0; background: rgba(0,0,0,.68); opacity: 0; visibility: hidden; transition: .22s ease; backdrop-filter: blur(3px); }
+  .bank-page-mobile-backdrop.is-open { opacity: 1; visibility: visible; }
+  .bank-page-mobile-nav { position: fixed; z-index: 50; top: 0; right: 0; bottom: 0; width: min(340px, 88vw); display: flex; flex-direction: column; overflow-y: auto; border-left: 1px solid rgba(255,255,255,.09); background: linear-gradient(155deg,#10251a,#071b12); box-shadow: -24px 0 70px rgba(0,0,0,.35); transform: translateX(105%); transition: transform .28s cubic-bezier(.2,.75,.25,1); }
+  .bank-page-mobile-nav.is-open { max-height: none; border-color: transparent; transform: translateX(0); }
+  .bank-page-mobile-nav-head { min-height: 78px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px 0 22px; border-bottom: 1px solid rgba(255,255,255,.07); color: #fff; font-size: 14px; font-weight: 800; }
+  .bank-page-mobile-nav-head button { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; }
+  .bank-page-mobile-nav > a { min-height: 66px; display: grid; grid-template-columns: 38px 1fr 20px; align-items: center; margin: 0 18px; border: 0; border-bottom: 1px solid rgba(255,255,255,.07); color: #eef7f1; padding: 0; font-size: 15px; }
+  .bank-page-mobile-nav > a span { color: #42e879; font-size: 10px; font-weight: 800; }
+  .bank-page-mobile-nav > a svg { justify-self: end; color: #7f9185; }
+  .bank-page-mobile-nav-actions { display: grid; gap: 10px; margin-top: auto; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); }
+  .bank-page-mobile-nav-actions a { min-height: 52px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,.1); border-radius: 13px; color: #fff; font-size: 14px; font-weight: 800; }
+  .bank-page-mobile-nav-actions a:last-child { gap: 8px; background: #24d65a; color: #071b12; }
 }
 
 @media (max-width: 760px) {
@@ -111,9 +121,6 @@
   .bank-page-header-actions > .bank-page-primary-action { min-height: 38px; padding: 0 13px; font-size: 11px; }
   .bank-page-header-actions > .bank-page-primary-action.is-header-action { min-height: 38px; padding: 0 4px; background: transparent; }
   .bank-page-menu-toggle { display: grid; }
-  .bank-page-mobile-nav { display: block; max-height: 0; overflow: hidden; border-top: 1px solid transparent; transition: max-height 220ms ease, border-color 180ms ease; }
-  .bank-page-mobile-nav a { min-height: 45px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; border-bottom: 1px solid var(--bank-page-border); color: var(--bank-page-text); font-size: 14px; }
-  .bank-page-mobile-nav.is-open { max-height: 270px; border-color: var(--bank-page-border); }
   .alturas-page-content { width: min(100% - 36px, 700px); padding: 32px 0 52px; }
   .alturas-auth-layout { width: calc(100% - 32px); }
   .alturas-contact-layout { grid-template-columns: 1fr; gap: 18px; }
@@ -134,4 +141,445 @@
   .alturas-auth-panel { padding: 4px; }
   .alturas-page [data-slot='card-header'] { padding: 22px 16px 14px; }
   .alturas-page [data-slot='card-content'] { padding: 0 16px 20px; }
+}
+
+/* Premium fintech auth and utility pages */
+.bank-page-header { background: #071b12; }
+.bank-page-utility { border-bottom-color: rgba(255,255,255,.08); background: #10251a; color: #a8b8ad; }
+.bank-page-contact-link { color: #42e879 !important; }
+.bank-page-header-main { min-height: 70px; }
+.bank-page-desktop-nav a { color: #d7e3dc; }
+.bank-page-desktop-nav a::after { background: #24d65a; }
+.bank-page-primary-action { border-color: #24d65a; background: #24d65a; color: #071b12 !important; }
+.bank-page-primary-action.is-header-action { background: transparent; color: #42e879 !important; }
+.bank-page-mobile-nav { background: #071b12; }
+.bank-page-mobile-nav.is-open { border-color: rgba(255,255,255,.08); }
+.bank-page-mobile-nav a { border-bottom-color: rgba(255,255,255,.07); color: #d7e3dc; }
+.alturas-page {
+  background: radial-gradient(circle at 50% 10%, rgba(36,214,90,.09), transparent 28%), #071b12;
+  color: #fff;
+  font-family: "DM Sans", Inter, system-ui, sans-serif;
+}
+.alturas-page-content { padding-top: 56px; }
+.alturas-auth-layout { width: min(520px, calc(100% - 32px)); }
+.alturas-auth-panel,
+.alturas-contact-panel,
+.alturas-contact-info,
+.alturas-success-panel {
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 20px !important;
+  background: rgba(23,45,33,.96) !important;
+  box-shadow: 0 24px 70px rgba(0,0,0,.28) !important;
+  color: #fff;
+}
+.alturas-page [data-slot='card-title'],
+.alturas-page [data-slot='card-description'],
+.alturas-page label { color: #fff; }
+.alturas-page [data-slot='card-description'] { color: #a8b8ad; }
+.alturas-page [data-slot='card-content'] { padding-bottom: 28px; }
+.alturas-page input:not([type='checkbox']),
+.alturas-page textarea {
+  min-height: 48px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 12px;
+  background: #10251a;
+  color: #fff;
+  box-shadow: none;
+}
+.alturas-page input::placeholder,
+.alturas-page textarea::placeholder { color: #7f9185; }
+.alturas-page input:focus-visible,
+.alturas-page textarea:focus-visible {
+  border-color: #24d65a;
+  outline: 3px solid rgba(36,214,90,.12);
+}
+.alturas-page .alturas-primary-button {
+  border: 0;
+  border-radius: 12px;
+  background: #24d65a;
+  color: #071b12;
+  font-weight: 800;
+}
+.alturas-page .alturas-primary-button:hover { background: #42e879; }
+.alturas-page .alturas-outline-button { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; color: #dfe8e2; }
+.alturas-security-note { border: 1px solid rgba(255,255,255,.07) !important; background: #10251a !important; color: #a8b8ad !important; }
+.alturas-page .text-muted-foreground { color: #a8b8ad; }
+.alturas-page .border-t { border-top-color: rgba(255,255,255,.08); }
+.alturas-page {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(36,214,90,.11), transparent 24rem),
+    linear-gradient(135deg, #071b12 0%, #0b2115 70%, #10251a 100%);
+}
+.alturas-page::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: .18;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 68px 68px;
+  content: "";
+  mask-image: linear-gradient(to bottom, #000, transparent 78%);
+}
+.alturas-auth-layout { width: min(520px, calc(100% - 32px)); }
+.alturas-auth-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 12px 12px;
+  border-radius: 20px !important;
+  backdrop-filter: blur(18px);
+}
+.alturas-auth-panel::before {
+  position: absolute;
+  top: 0;
+  right: 18%;
+  left: 18%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(66,232,121,.7), transparent);
+  content: "";
+}
+.alturas-auth-panel > .text-center { padding: 30px 22px 20px; }
+.alturas-auth-panel h3 {
+  color: #fff !important;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.alturas-auth-panel h3 + p { margin-top: 5px; color: #a8b8ad !important; }
+.alturas-auth-panel form { display: flex; flex-direction: column; gap: 16px; }
+.alturas-auth-panel form > div { display: flex; flex-direction: column; gap: 7px; }
+.alturas-auth-panel form > div.relative { display: block; }
+.alturas-page input:not([type='checkbox']),
+.alturas-page textarea {
+  height: 50px;
+  border-radius: 12px;
+  background: #10251a;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+.alturas-page input:focus-visible,
+.alturas-page textarea:focus-visible {
+  background: #13291d;
+  box-shadow: 0 0 0 4px rgba(36,214,90,.08);
+}
+.alturas-page .alturas-primary-button {
+  min-height: 52px;
+  border-radius: 13px;
+  box-shadow: 0 12px 30px rgba(36,214,90,.12);
+  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+.alturas-page .alturas-primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(36,214,90,.18);
+}
+.alturas-page .alturas-outline-button {
+  min-height: 48px;
+  border-radius: 13px;
+  background: transparent;
+  color: #dfe8e2;
+}
+.alturas-auth-panel .text-sm.text-muted-foreground,
+.alturas-auth-panel [class*='text-muted'] { color: #a8b8ad; }
+.alturas-auth-panel button.text-primary { color: #42e879; }
+.alturas-auth-dialog {
+  border: 1px solid rgba(255,255,255,.09) !important;
+  border-radius: 20px !important;
+  background: #172d21 !important;
+  color: #fff;
+  box-shadow: 0 24px 70px rgba(0,0,0,.38) !important;
+}
+.alturas-auth-dialog [role='dialog'],
+.alturas-auth-dialog h2,
+.alturas-auth-dialog [data-slot='dialog-title'] { color: #fff; }
+.alturas-auth-dialog [data-slot='dialog-description'],
+.alturas-auth-dialog p { color: #a8b8ad; }
+.alturas-auth-dialog [data-slot='otp-slot'] {
+  border-color: rgba(255,255,255,.12);
+  background: #10251a;
+  color: #fff;
+}
+.alturas-auth-dialog .bg-destructive\/5,
+.alturas-auth-dialog [class*='bg-slate-50'],
+.alturas-auth-dialog [class*='bg-emerald-50'] {
+  background: #10251a !important;
+}
+.alturas-auth-dialog [class*='border-slate-200'] {
+  border-color: rgba(255,255,255,.09) !important;
+}
+.alturas-auth-dialog [class*='text-slate-900'],
+.alturas-auth-dialog [class*='text-slate-500'] {
+  color: #dfe8e2 !important;
+}
+.alturas-auth-dialog [class*='text-slate-500'] { color: #a8b8ad !important; }
+.alturas-auth-dialog [class*='bg-emerald-50'] {
+  background: rgba(36,214,90,.12) !important;
+  box-shadow: 0 0 0 8px rgba(36,214,90,.05) !important;
+}
+.alturas-auth-dialog [class*='text-emerald-600'] { color: #42e879 !important; }
+.alturas-auth-dialog .alturas-primary-button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 13px;
+  background: #24d65a !important;
+  color: #071b12 !important;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(36,214,90,.16);
+  transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+.alturas-auth-dialog .alturas-primary-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #42e879 !important;
+  box-shadow: 0 16px 34px rgba(36,214,90,.24);
+}
+.alturas-auth-dialog .alturas-primary-button:focus-visible {
+  outline: 3px solid rgba(66,232,121,.5);
+  outline-offset: 3px;
+}
+.alturas-auth-dialog .alturas-primary-button:disabled {
+  background: #1b7340 !important;
+  color: #071b12 !important;
+  opacity: .7;
+}
+@media (max-width: 760px) {
+  .alturas-page-content { padding-top: 38px; }
+  .alturas-auth-panel > .text-center { padding: 24px 16px 16px; }
+  .alturas-auth-panel h3 { font-size: 27px; }
+  .alturas-auth-layout { width: calc(100% - 24px); }
+}
+
+.alturas-auth-page {
+  --background: 149 54% 7%;
+  --foreground: 140 15% 98%;
+  --card: 145 33% 12%;
+  --card-foreground: 140 15% 98%;
+  --popover: 145 33% 12%;
+  --popover-foreground: 140 15% 98%;
+  --primary: 140 68% 51%;
+  --primary-foreground: 149 54% 7%;
+  --secondary: 145 25% 16%;
+  --secondary-foreground: 140 15% 98%;
+  --muted: 145 25% 16%;
+  --muted-foreground: 140 11% 68%;
+  --accent: 145 72% 69%;
+  --accent-foreground: 149 54% 7%;
+  --border: 140 13% 20%;
+  --input: 140 13% 20%;
+  --ring: 140 68% 51%;
+  color-scheme: dark;
+}
+.banking-workspace-page {
+  --background: 149 54% 7%;
+  --foreground: 140 15% 98%;
+  --card: 145 33% 12%;
+  --card-foreground: 140 15% 98%;
+  --popover: 145 33% 12%;
+  --popover-foreground: 140 15% 98%;
+  --primary: 140 68% 51%;
+  --primary-foreground: 149 54% 7%;
+  --secondary: 145 25% 16%;
+  --secondary-foreground: 140 15% 98%;
+  --muted: 145 25% 16%;
+  --muted-foreground: 140 11% 68%;
+  --accent: 145 72% 69%;
+  --accent-foreground: 149 54% 7%;
+  --border: 140 13% 20%;
+  --input: 140 13% 20%;
+  --ring: 140 68% 51%;
+  --banking-blue: 140 68% 51%;
+  --banking-blue-light: 145 72% 69%;
+  --banking-orange: 140 68% 51%;
+  --banking-orange-light: 145 72% 69%;
+  color-scheme: dark;
+  background: #071b12;
+  color: #fff;
+}
+.banking-workspace-page header { border-color: rgba(255,255,255,.08); }
+.banking-workspace-page input,
+.banking-workspace-page textarea { border-color: rgba(255,255,255,.1); }
+.alturas-auth-page .alturas-auth-panel {
+  border-color: rgba(255,255,255,.09) !important;
+  background: linear-gradient(145deg, #172d21, #10251a) !important;
+  color: #fff !important;
+}
+.alturas-auth-page .alturas-auth-panel h3 { color: #fff !important; }
+.alturas-auth-page .alturas-auth-panel h3.text-primary { color: #fff !important; }
+.alturas-auth-page .alturas-auth-panel h3 + p { color: #a8b8ad !important; }
+.alturas-auth-page .alturas-auth-panel label { color: #e4eee7; }
+.alturas-auth-page .alturas-auth-panel input:not([type='checkbox']) {
+  border-color: rgba(255,255,255,.1);
+  background: #10251a;
+  color: #fff;
+}
+.alturas-auth-page .alturas-auth-panel input::placeholder { color: #829388; }
+.alturas-auth-page .alturas-auth-panel input:focus-visible {
+  border-color: #24d65a;
+  box-shadow: 0 0 0 4px rgba(36,214,90,.1);
+}
+.alturas-auth-page .alturas-auth-panel button.text-primary { color: #42e879 !important; }
+.alturas-auth-page .alturas-auth-panel .alturas-primary-button { color: #071b12 !important; }
+.alturas-auth-page .alturas-auth-dialog {
+  border-color: rgba(255,255,255,.09) !important;
+  background: #172d21 !important;
+  color: #fff;
+}
+.alturas-auth-page .alturas-auth-dialog [data-slot='dialog-title'] { color: #fff; }
+.alturas-auth-page .alturas-auth-dialog [data-slot='dialog-description'],
+.alturas-auth-page .alturas-auth-dialog p { color: #a8b8ad; }
+.security-pin-field { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 100%; min-width: 0; }
+.security-pin-field > label { color: #e4eee7; font-size: 13px; font-weight: 600; }
+.security-pin-field > p { margin: 0; color: #a8b8ad; font-size: 12px; }
+.security-pin-input { justify-content: center; width: 100%; }
+.security-pin-step-label {
+  margin: 0;
+  color: #42e879 !important;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.security-pin-setup-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.security-pin-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(36,214,90,.09), transparent 55%),
+    linear-gradient(145deg, rgba(23,45,33,.98), rgba(16,37,26,.98));
+}
+.security-pin-card-heading { display: flex; min-width: 0; align-items: center; gap: 11px; }
+.security-pin-card-number {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(66,232,121,.25);
+  border-radius: 12px;
+  background: rgba(36,214,90,.1);
+  color: #42e879;
+  font-size: 12px;
+  font-weight: 800;
+}
+.security-pin-card-heading h3 { margin: 0; color: #fff; font-size: 15px; font-weight: 700; }
+.security-pin-card-heading p { margin: 3px 0 0; color: #a8b8ad; font-size: 11px; line-height: 1.4; }
+.security-pin-dialog-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  color: #a8b8ad;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.security-pin-dialog-note svg { flex: 0 0 auto; color: #42e879; }
+.security-pin-slot {
+  width: clamp(30px, 9.5vw, 44px);
+  height: clamp(42px, 11vw, 48px);
+  border-color: rgba(255,255,255,.12);
+  background: #10251a;
+  color: #fff;
+}
+.security-pin-slot:focus-visible { outline: 2px solid #24d65a; outline-offset: 2px; }
+.security-pin-input:focus-within .security-pin-slot.z-10 { border-color: #24d65a; }
+@media (min-width: 700px) {
+  .security-pin-setup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .security-pin-card { padding: 18px; }
+}
+@media (max-width: 380px) {
+  .security-pin-card { gap: 12px; padding: 12px; }
+  .security-pin-field { gap: 6px; }
+  .security-pin-slot { width: clamp(28px, 9vw, 34px); }
+}
+.auth-page-brand {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 24px;
+  color: #fff !important;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.auth-page-brand strong { color: #42e879; }
+.auth-page-brand-mark,
+.auth-page-icon {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(66,232,121,.2);
+  background: rgba(36,214,90,.1);
+  color: #42e879;
+}
+.auth-page-brand-mark { width: 38px; height: 38px; border-radius: 12px; }
+.auth-page-icon { width: 54px; height: 54px; margin: 0 auto 9px; border-radius: 16px; }
+.auth-page-field { display: flex; flex-direction: column; gap: 7px; }
+.auth-page-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 12px;
+  background: #10251a;
+  color: #a8b8ad;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.auth-page-security-note svg { flex: 0 0 auto; margin-top: 1px; color: #42e879; }
+.alturas-auth-panel form > .auth-page-security-note { flex-direction: row; }
+.auth-page-button {
+  width: 100%;
+  text-decoration: none !important;
+}
+.auth-recovery-page {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+}
+.auth-recovery-page .alturas-page-content {
+  width: min(480px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: clamp(20px, 5vh, 48px) 0;
+}
+.auth-recovery-page .alturas-auth-panel { width: 100%; }
+.auth-page-back-button {
+  width: 100%;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid rgba(66,232,121,.22);
+  border-radius: 13px;
+  background: rgba(36,214,90,.06);
+  color: #dfe8e2 !important;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.auth-page-back-button:hover {
+  border-color: rgba(66,232,121,.48);
+  background: rgba(36,214,90,.12);
+  color: #42e879 !important;
+}
+.auth-page-back-button:focus-visible {
+  outline: 3px solid rgba(66,232,121,.45);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .auth-page-brand { margin-bottom: 18px; font-size: 16px; }
+  .auth-recovery-page { align-items: flex-start; padding: 10px 0; }
+  .auth-recovery-page .alturas-page-content { width: calc(100% - 24px); padding: 18px 0; }
+  .auth-recovery-page .alturas-auth-panel > .text-center { padding: 24px 16px 16px; }
+  .auth-recovery-page .alturas-auth-panel > div:last-child { padding-right: 16px; padding-left: 16px; }
 }
