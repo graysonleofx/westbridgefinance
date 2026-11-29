@@ -24,6 +24,7 @@
   import supabase from '@/lib/supabaseClient'; // adjust path/name to your client export
   import { use } from 'react';
 import { set } from 'date-fns';
+  import '@/components/AdminWorkspace.css';
 
 
   const AdminTransactions = () => {
@@ -449,12 +450,12 @@ import { set } from 'date-fns';
 
 
     return (
-      <div className="flex min-h-screen bg-background">
+      <div className="admin-workspace flex min-h-screen bg-background">
         <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         
-        <div className="flex-1 lg:ml-0">
+        <div className="admin-workspace-main flex-1 lg:ml-0">
           {/* Mobile Header */}
-          <div className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-card">
+          <div className="admin-workspace-mobile-header lg:hidden flex items-center justify-between p-4 border-b border-border bg-card">
             <Button
               variant="ghost"
               size="icon"
@@ -466,9 +467,9 @@ import { set } from 'date-fns';
             <div className="w-10"></div>
           </div>
           
-          <div className="p-4 md:p-6 overflow-x-auto">
+          <div className="admin-workspace-content">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 md:mb-8 gap-4">
+          <div className="admin-workspace-page-heading flex flex-col sm:flex-row sm:items-center justify-between mb-6 md:mb-8 gap-4">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center">
                 <CreditCard className="w-6 h-6 md:w-8 md:h-8 mr-2 md:mr-3" />
@@ -485,7 +486,7 @@ import { set } from 'date-fns';
                   <span className="sm:hidden">Add</span>
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="admin-workspace-dialog">
                 <DialogHeader>
                   <DialogTitle>Add New Transaction</DialogTitle>
                   <DialogDescription>Manually add a transaction for a user</DialogDescription>
@@ -497,7 +498,7 @@ import { set } from 'date-fns';
                       <SelectTrigger>
                         <SelectValue placeholder="Choose a user" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="admin-workspace-popover">
                         {users.length === 0 && (
                           <p className="p-2 text-sm text-muted-foreground">No users found</p>
                         )}
@@ -517,7 +518,7 @@ import { set } from 'date-fns';
                       <SelectTrigger>
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="admin-workspace-popover">
                         <SelectItem value="deposit">Deposit (Credit)</SelectItem>
                         <SelectItem value="withdrawal">Withdrawal (Debit)</SelectItem>
                         <SelectItem value="transfer">Transfer</SelectItem>
@@ -587,7 +588,7 @@ import { set } from 'date-fns';
                   <SelectTrigger>
                     <SelectValue placeholder="Filter by type" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="admin-workspace-popover">
                     <SelectItem value="all">All Types</SelectItem>
                     <SelectItem value="deposit">Deposit</SelectItem>
                     <SelectItem value="withdrawal">Withdrawal</SelectItem>
@@ -599,7 +600,7 @@ import { set } from 'date-fns';
                   <SelectTrigger>
                     <SelectValue placeholder="Filter by status" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="admin-workspace-popover">
                     <SelectItem value="all">All Status</SelectItem>
                     <SelectItem value="completed">Completed</SelectItem>
                     <SelectItem value="pending">Pending</SelectItem>
@@ -691,7 +692,7 @@ import { set } from 'date-fns';
 
           {/* Edit Transaction Dialog */}
           <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-            <DialogContent>
+            <DialogContent className="admin-workspace-dialog">
               <DialogHeader>
                 <DialogTitle>Edit Transaction</DialogTitle>
                 <DialogDescription>Modify transaction details</DialogDescription>
@@ -703,7 +704,7 @@ import { set } from 'date-fns';
                     <SelectTrigger>
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="admin-workspace-popover">
                       <SelectItem value="deposit">Deposit (Credit)</SelectItem>
                       <SelectItem value="withdrawal">Withdrawal (Debit)</SelectItem>
                       <SelectItem value="transfer">Transfer</SelectItem>
@@ -716,7 +717,7 @@ import { set } from 'date-fns';
                     <SelectTrigger>
                       <SelectValue placeholder="Choose a user" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="admin-workspace-popover">
                       {users.length === 0 && (
                         <p className="p-2 text-sm text-muted-foreground">No users found</p>
                       )}
@@ -764,7 +765,7 @@ import { set } from 'date-fns';
                     <SelectTrigger>
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="admin-workspace-popover">
                       <SelectItem value="completed">Completed</SelectItem>
                       <SelectItem value="pending">Pending</SelectItem>
                       <SelectItem value="failed">Failed</SelectItem>

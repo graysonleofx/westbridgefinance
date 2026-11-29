@@ -19,6 +19,7 @@ import {
   Menu
 } from 'lucide-react';
 import supabase from '@/lib/supabaseClient';
+import '@/components/AdminWorkspace.css';
 
 
 const AdminUsers = () => {
@@ -394,12 +395,12 @@ const AdminUsers = () => {
 
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="admin-workspace flex min-h-screen bg-background">
       <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
-      <div className="flex-1 lg:ml-0">
+      <div className="admin-workspace-main flex-1 lg:ml-0">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-card">
+        <div className="admin-workspace-mobile-header lg:hidden flex items-center justify-between p-4 border-b border-border bg-card">
           <Button
             variant="ghost"
             size="icon"
@@ -411,9 +412,9 @@ const AdminUsers = () => {
           <div className="w-10"></div>
         </div>
         
-        <div className="p-4 md:p-6 overflow-x-auto">
+        <div className="admin-workspace-content">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 md:mb-8 gap-4">
+        <div className="admin-workspace-page-heading flex flex-col sm:flex-row sm:items-center justify-between mb-6 md:mb-8 gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center">
               <Users className="w-6 h-6 md:w-8 md:h-8 mr-2 md:mr-3" />
@@ -430,7 +431,7 @@ const AdminUsers = () => {
                 <span className="sm:hidden">Add</span>
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="admin-workspace-dialog">
               <DialogHeader>
                 <DialogTitle>Add New User</DialogTitle>
                 <DialogDescription>Create a new user account</DialogDescription>
@@ -591,7 +592,7 @@ const AdminUsers = () => {
 
         {/* Edit User Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent>
+          <DialogContent className="admin-workspace-dialog">
             <DialogHeader>
               <DialogTitle>Edit User</DialogTitle>
               <DialogDescription>Update the user's name and account balances.</DialogDescription>

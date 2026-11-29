@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,17 +15,26 @@ import {
   Bell, 
   Shield,
   Save,
-  Menu
+  Menu,
+  LoaderCircle
 } from 'lucide-react';
+import '@/components/AdminWorkspace.css';
+import supabase from '@/lib/supabaseClient';
 
 const AdminSettings = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { toast } = useToast();
+  const navigate = useNavigate();
+  const [profileId, setProfileId] = useState<string | null>(null);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [profileLoadError, setProfileLoadError] = useState('');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   
   const [profileData, setProfileData] = useState({
-    name: 'Admin User',
-    email: 'admin@bankingsystem.com',
-    role: 'System Administrator'
+    name: '',
+    email: '',
+    role: ''
   });
 
   const [passwordData, setPasswordData] = useState({
@@ -48,19 +58,157 @@ const AdminSettings = () => {
     sessionTimeout: '30'
   });
 
-  const handleProfileUpdate = () => {
-    toast({
-      title: "Profile Updated",
-      description: "Your profile information has been successfully updated."
+  useEffect(() => {
+    let active = true;
+
+    const loadAdminProfile = async () => {
+      setProfileLoadError('');
+
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (!active) return;
+
+      if (authError || !user) {
+        navigate('/admin/login', { replace: true });
+        return;
+      }
+
+      const { data: account, error: accountError } = await supabase
+        .from('accounts')
+        .select('id, full_name, email, role')
+        .eq('id', user.id)
+        .single();
+
+      if (!active) return;
+
+      if (accountError || !account) {
+        const message = accountError?.message || 'Admin profile could not be found.';
+        setProfileLoadError(message);
+        toast({
+          title: 'Unable to load admin profile',
+          description: message,
+          variant: 'destructive'
+        });
+        return;
+      }
+
+      if (account.role !== 'admin') {
+        await supabase.auth.signOut();
+        if (active) navigate('/admin/login', { replace: true });
+        return;
+      }
+
+      setProfileId(user.id);
+      setProfileData({
+        name: account.full_name || '',
+        email: account.email || user.email || '',
+        role: 'System Administrator'
+      });
+      setProfileLoaded(true);
+    };
+
+    loadAdminProfile().catch((error: unknown) => {
+      if (!active) return;
+      const message = error instanceof Error ? error.message : 'Please try again in a moment.';
+      setProfileLoadError(message);
+      toast({
+        title: 'Unable to load admin profile',
+        description: message,
+        variant: 'destructive'
+      });
     });
+
+    return () => {
+      active = false;
+    };
+  }, [navigate, toast]);
+
+  const handleProfileUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fullName = profileData.name.trim();
+
+    if (!fullName) {
+      toast({
+        title: 'Name is required',
+        description: 'Enter your full name before saving.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setIsSavingProfile(true);
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user || user.id !== profileId) {
+        throw new Error(authError?.message || 'Your admin session has expired. Please sign in again.');
+      }
+
+      const { data: account, error: roleError } = await supabase
+        .from('accounts')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+      if (roleError || account?.role !== 'admin') {
+        throw new Error(roleError?.message || 'Administrator access could not be verified.');
+      }
+
+      const { data: updatedAccount, error: updateError } = await supabase
+        .from('accounts')
+        .update({ full_name: fullName })
+        .eq('id', user.id)
+        .select('full_name, email, role')
+        .single();
+
+      if (updateError || !updatedAccount) {
+        throw new Error(updateError?.message || 'The profile could not be saved.');
+      }
+
+      setProfileData({
+        name: updatedAccount.full_name || '',
+        email: updatedAccount.email || user.email || '',
+        role: updatedAccount.role === 'admin' ? 'System Administrator' : updatedAccount.role
+      });
+      toast({
+        title: 'Profile updated',
+        description: 'Your name has been saved to your administrator account.'
+      });
+    } catch (error) {
+      toast({
+        title: 'Unable to update profile',
+        description: error instanceof Error ? error.message : 'Please try again in a moment.',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
-  const handlePasswordChange = () => {
+  const handlePasswordChange = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!passwordData.currentPassword) {
+      toast({
+        title: 'Current password required',
+        description: 'Enter your current password to confirm this change.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       toast({
         title: "Error",
         description: "New passwords do not match.",
         variant: "destructive"
+      });
+      return;
+    }
+
+    if (passwordData.newPassword === passwordData.currentPassword) {
+      toast({
+        title: 'Choose a new password',
+        description: 'Your new password must be different from your current password.',
+        variant: 'destructive'
       });
       return;
     }
@@ -74,16 +222,54 @@ const AdminSettings = () => {
       return;
     }
 
-    setPasswordData({
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: ''
-    });
+    setIsChangingPassword(true);
+    try {
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (authError || !user || user.id !== profileId || !user.email) {
+        throw new Error(authError?.message || 'Your admin session has expired. Please sign in again.');
+      }
 
-    toast({
-      title: "Password Changed",
-      description: "Your password has been successfully updated."
-    });
+      const { data: account, error: roleError } = await supabase
+        .from('accounts')
+        .select('role')
+        .eq('id', user.id)
+        .single();
+
+      if (roleError || account?.role !== 'admin') {
+        throw new Error(roleError?.message || 'Administrator access could not be verified.');
+      }
+
+      const { data: verifiedSession, error: passwordError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: passwordData.currentPassword
+      });
+
+      if (passwordError || verifiedSession.user?.id !== user.id) {
+        throw new Error(passwordError?.message || 'The current password could not be verified.');
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: passwordData.newPassword
+      });
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      toast({
+        title: 'Password changed',
+        description: 'Your administrator password has been updated successfully.'
+      });
+    } catch (error) {
+      toast({
+        title: 'Unable to change password',
+        description: error instanceof Error ? error.message : 'Please try again in a moment.',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsChangingPassword(false);
+    }
   };
 
   const handleNotificationToggle = (setting: keyof typeof notificationSettings) => {
@@ -108,12 +294,12 @@ const AdminSettings = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="admin-workspace flex min-h-screen bg-background">
       <AdminSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
-      <div className="flex-1 lg:ml-0">
+      <div className="admin-workspace-main flex-1 lg:ml-0">
         {/* Mobile Header */}
-        <div className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-card">
+        <div className="admin-workspace-mobile-header lg:hidden flex items-center justify-between p-4 border-b border-border bg-card">
           <Button
             variant="ghost"
             size="icon"
@@ -125,9 +311,9 @@ const AdminSettings = () => {
           <div className="w-10"></div>
         </div>
         
-        <div className="p-4 md:p-6">
+        <div className="admin-workspace-content">
         {/* Header */}
-        <div className="mb-6 md:mb-8">
+        <div className="admin-workspace-page-heading mb-6 md:mb-8">
           <h1 className="text-2xl md:text-3xl font-bold text-foreground flex items-center">
             <Settings className="w-6 h-6 md:w-8 md:h-8 mr-2 md:mr-3" />
             Admin Settings
@@ -143,9 +329,15 @@ const AdminSettings = () => {
                 <User className="w-5 h-5 mr-2" />
                 Profile Information
               </CardTitle>
-              <CardDescription>Update your personal information and account details</CardDescription>
+              <CardDescription>Profile details are loaded from your administrator account.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent>
+              {profileLoadError && (
+                <p className="mb-4 text-sm text-destructive" role="alert">
+                  {profileLoadError}
+                </p>
+              )}
+              <form onSubmit={handleProfileUpdate} className="space-y-4" aria-busy={!profileLoaded || isSavingProfile}>
               <div>
                 <Label htmlFor="name">Full Name</Label>
                 <Input
@@ -153,6 +345,10 @@ const AdminSettings = () => {
                   value={profileData.name}
                   onChange={(e) => setProfileData(prev => ({ ...prev, name: e.target.value }))}
                   className="text-sm md:text-base"
+                  autoComplete="name"
+                  placeholder={profileLoaded ? 'Enter your full name' : 'Loading profile…'}
+                  disabled={!profileLoaded || isSavingProfile}
+                  required
                 />
               </div>
               <div>
@@ -161,9 +357,10 @@ const AdminSettings = () => {
                   id="email"
                   type="email"
                   value={profileData.email}
-                  onChange={(e) => setProfileData(prev => ({ ...prev, email: e.target.value }))}
                   className="text-sm md:text-base"
+                  disabled
                 />
+                <p className="mt-1 text-xs text-muted-foreground">Sign-in email is managed by secure authentication settings.</p>
               </div>
               <div>
                 <Label htmlFor="role">Role</Label>
@@ -174,10 +371,11 @@ const AdminSettings = () => {
                   className="text-sm md:text-base bg-muted"
                 />
               </div>
-              <Button onClick={handleProfileUpdate} className="w-full">
-                <Save className="w-4 h-4 mr-2" />
-                Update Profile
+              <Button type="submit" className="w-full" disabled={!profileLoaded || isSavingProfile}>
+                {isSavingProfile ? <LoaderCircle className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+                {isSavingProfile ? 'Saving profile…' : 'Update Profile'}
               </Button>
+              </form>
             </CardContent>
           </Card>
 
@@ -188,9 +386,10 @@ const AdminSettings = () => {
                 <Lock className="w-5 h-5 mr-2" />
                 Change Password
               </CardTitle>
-              <CardDescription>Update your password to keep your account secure</CardDescription>
+              <CardDescription>Confirm your current password before setting a new one.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent>
+              <form onSubmit={handlePasswordChange} className="space-y-4" aria-busy={isChangingPassword}>
               <div>
                 <Label htmlFor="current-password">Current Password</Label>
                 <Input
@@ -199,6 +398,9 @@ const AdminSettings = () => {
                   value={passwordData.currentPassword}
                   onChange={(e) => setPasswordData(prev => ({ ...prev, currentPassword: e.target.value }))}
                   className="text-sm md:text-base"
+                  autoComplete="current-password"
+                  disabled={!profileLoaded || isChangingPassword}
+                  required
                 />
               </div>
               <div>
@@ -209,6 +411,10 @@ const AdminSettings = () => {
                   value={passwordData.newPassword}
                   onChange={(e) => setPasswordData(prev => ({ ...prev, newPassword: e.target.value }))}
                   className="text-sm md:text-base"
+                  autoComplete="new-password"
+                  minLength={8}
+                  disabled={!profileLoaded || isChangingPassword}
+                  required
                 />
               </div>
               <div>
@@ -219,12 +425,17 @@ const AdminSettings = () => {
                   value={passwordData.confirmPassword}
                   onChange={(e) => setPasswordData(prev => ({ ...prev, confirmPassword: e.target.value }))}
                   className="text-sm md:text-base"
+                  autoComplete="new-password"
+                  minLength={8}
+                  disabled={!profileLoaded || isChangingPassword}
+                  required
                 />
               </div>
-              <Button onClick={handlePasswordChange} className="w-full">
-                <Lock className="w-4 h-4 mr-2" />
-                Change Password
+              <Button type="submit" className="w-full" disabled={!profileLoaded || isChangingPassword}>
+                {isChangingPassword ? <LoaderCircle className="w-4 h-4 mr-2 animate-spin" /> : <Lock className="w-4 h-4 mr-2" />}
+                {isChangingPassword ? 'Changing password…' : 'Change Password'}
               </Button>
+              </form>
             </CardContent>
           </Card>
 

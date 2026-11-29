@@ -1,0 +1,711 @@
+.admin-workspace,
+.admin-workspace-dialog,
+.admin-workspace-popover {
+  --background: 149 54% 7%;
+  --foreground: 140 15% 98%;
+  --card: 145 33% 12%;
+  --card-foreground: 140 15% 98%;
+  --popover: 145 33% 12%;
+  --popover-foreground: 140 15% 98%;
+  --primary: 140 68% 51%;
+  --primary-foreground: 149 54% 7%;
+  --secondary: 145 25% 16%;
+  --secondary-foreground: 140 15% 98%;
+  --muted: 145 25% 16%;
+  --muted-foreground: 140 11% 68%;
+  --accent: 145 72% 69%;
+  --accent-foreground: 149 54% 7%;
+  --destructive: 0 62% 48%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 140 13% 20%;
+  --input: 140 13% 20%;
+  --ring: 140 68% 51%;
+  color-scheme: dark;
+}
+
+.admin-workspace {
+  min-width: 0;
+  background:
+    radial-gradient(ellipse at 86% 0, rgba(36, 214, 90, 0.075), transparent 34%),
+    #071b12;
+  color: #f5faf6;
+  font-family: "DM Sans", Inter, system-ui, sans-serif;
+}
+
+.admin-workspace-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-workspace-content {
+  width: min(1480px, 100%);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 3vw, 42px) 42px;
+}
+
+.admin-workspace-mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 64px;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(7, 27, 18, 0.92) !important;
+  color: #f5faf6;
+  backdrop-filter: blur(16px);
+}
+
+.admin-workspace-mobile-header h1 {
+  overflow: hidden;
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-workspace-mobile-header button {
+  color: #dce8df;
+}
+
+.admin-workspace-mobile-header button:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #42e879;
+}
+
+.admin-workspace-page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.admin-workspace-page-heading h1 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  color: #f7fbf8;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.admin-workspace-page-heading h1 svg {
+  width: 25px;
+  height: 25px;
+  color: #42e879;
+}
+
+.admin-workspace-page-heading p {
+  margin: 8px 0 0;
+  color: #a8b8ad;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-workspace .text-muted-foreground {
+  color: #a8b8ad;
+}
+
+.admin-workspace [data-slot="card"] {
+  border-color: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(23, 45, 33, 0.98), rgba(16, 37, 26, 0.98));
+  color: #f5faf6;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
+}
+
+.admin-workspace [data-slot="card-header"] {
+  gap: 7px;
+  padding: 20px 21px 14px;
+}
+
+.admin-workspace [data-slot="card-title"] {
+  color: #f5faf6;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.admin-workspace [data-slot="card-description"] {
+  color: #98aa9d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-workspace [data-slot="card-content"] {
+  color: #e8f0ea;
+}
+
+.admin-workspace label {
+  color: #dce8df;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-workspace input:not([type="checkbox"]),
+.admin-workspace textarea,
+.admin-workspace [role="combobox"] {
+  min-height: 44px;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background-color: #10251a;
+  color: #f7fbf8;
+}
+
+.admin-workspace input::placeholder,
+.admin-workspace textarea::placeholder {
+  color: #829388;
+}
+
+.admin-workspace input:focus-visible,
+.admin-workspace textarea:focus-visible,
+.admin-workspace [role="combobox"]:focus-visible {
+  border-color: #24d65a;
+  outline: 3px solid rgba(36, 214, 90, 0.12);
+  outline-offset: 1px;
+}
+
+.admin-workspace input:disabled,
+.admin-workspace input[readonly] {
+  background: rgba(255, 255, 255, 0.045);
+  color: #a8b8ad;
+}
+
+.admin-workspace button.bg-primary,
+.admin-workspace button[class*="bg-primary"] {
+  background-color: #24d65a;
+  color: #071b12;
+  font-weight: 700;
+}
+
+.admin-workspace button.bg-primary:hover,
+.admin-workspace button[class*="bg-primary"]:hover {
+  background-color: #42e879;
+}
+
+.admin-workspace button[class*="border-input"],
+.admin-workspace button[class*="variant-outline"] {
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e4eee7;
+}
+
+.admin-workspace button[class*="border-input"]:hover,
+.admin-workspace button[class*="variant-outline"]:hover {
+  border-color: rgba(66, 232, 121, 0.32);
+  background: rgba(66, 232, 121, 0.07);
+  color: #fff;
+}
+
+.admin-workspace table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-workspace thead tr {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.admin-workspace thead th {
+  color: #9fb1a4;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.admin-workspace tbody tr {
+  border-bottom-color: rgba(255, 255, 255, 0.055);
+  transition: background 140ms ease;
+}
+
+.admin-workspace tbody tr:hover {
+  background: rgba(66, 232, 121, 0.045);
+}
+
+.admin-workspace tbody td {
+  color: #e3ede6;
+  font-size: 12px;
+}
+
+.admin-workspace [data-slot="badge"] {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d6e2d9;
+}
+
+.admin-workspace [data-slot="badge"].bg-primary {
+  border-color: rgba(66, 232, 121, 0.2);
+  background: rgba(36, 214, 90, 0.11);
+  color: #86eda1;
+}
+
+.admin-workspace [data-slot="badge"].bg-destructive {
+  border-color: rgba(255, 130, 130, 0.2);
+  background: rgba(255, 100, 100, 0.1);
+  color: #ffabab;
+}
+
+.admin-workspace-dialog {
+  max-width: min(560px, calc(100vw - 24px));
+  max-height: min(90dvh, 760px);
+  overflow-y: auto;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #172d21, #10251a);
+  color: #f5faf6;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+.admin-workspace-dialog [data-slot="dialog-title"] {
+  color: #fff;
+}
+
+.admin-workspace-dialog [data-slot="dialog-description"] {
+  color: #a8b8ad;
+}
+
+.admin-workspace-dialog label {
+  color: #dce8df;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-workspace-dialog input:not([type="checkbox"]),
+.admin-workspace-dialog textarea,
+.admin-workspace-dialog [role="combobox"] {
+  min-height: 44px;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background-color: #10251a;
+  color: #f7fbf8;
+}
+
+.admin-workspace-popover {
+  z-index: 100;
+  border-color: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: #172d21;
+  color: #f5faf6;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
+}
+
+.admin-workspace-popover [role="option"]:focus,
+.admin-workspace-popover [data-highlighted] {
+  background: rgba(66, 232, 121, 0.1);
+  color: #fff;
+}
+
+.admin-workspace .overflow-x-auto {
+  scrollbar-color: #31533b #10251a;
+  scrollbar-width: thin;
+}
+
+.admin-deposits-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-deposits-menu {
+  flex: 0 0 auto;
+  color: #dce8df;
+}
+
+.admin-deposits-menu:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #42e879;
+}
+
+.admin-deposits-count {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 195, 91, 0.2) !important;
+  background: rgba(255, 195, 91, 0.09) !important;
+  color: #ffd37f !important;
+  font-size: 11px;
+}
+
+.admin-deposits-card-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-deposits-card-header > div:first-child {
+  min-width: 0;
+}
+
+.admin-deposits-card-header p {
+  margin: 5px 0 0;
+}
+
+.admin-deposits-header-count {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid rgba(66, 232, 121, 0.16);
+  border-radius: 11px;
+  background: rgba(36, 214, 90, 0.1);
+  color: #42e879;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-deposits-queue {
+  padding: 0 14px 14px;
+}
+
+.admin-deposit-list {
+  display: grid;
+  gap: 8px;
+}
+
+.admin-deposit-item {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.025);
+  color: #eff7f1;
+  text-align: left;
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.admin-deposit-item:hover {
+  transform: translateY(-1px);
+  border-color: rgba(66, 232, 121, 0.2);
+  background: rgba(66, 232, 121, 0.045);
+}
+
+.admin-deposit-item.is-selected {
+  border-color: rgba(66, 232, 121, 0.42);
+  background: rgba(36, 214, 90, 0.09);
+  box-shadow: inset 3px 0 #42e879;
+}
+
+.admin-deposit-item:focus-visible {
+  outline: 2px solid #42e879;
+  outline-offset: 2px;
+}
+
+.admin-deposit-item-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(36, 214, 90, 0.1);
+  color: #42e879;
+}
+
+.admin-deposit-item-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.admin-deposit-item-main,
+.admin-deposit-item-summary {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-deposit-item-main strong {
+  overflow: hidden;
+  color: #f3f8f4;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-deposit-item-main small {
+  overflow: hidden;
+  color: #91a397;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-deposit-item-summary {
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.admin-deposit-item-summary > strong {
+  color: #f5faf6;
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-deposit-item-summary [data-slot="badge"] {
+  border-color: rgba(255, 195, 91, 0.2);
+  background: rgba(255, 195, 91, 0.09);
+  color: #ffd37f;
+  font-size: 9px;
+}
+
+.admin-deposits-state {
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 20px;
+  color: #94a69a;
+  font-size: 11px;
+  text-align: center;
+}
+
+.admin-deposits-state > svg {
+  color: #42e879;
+}
+
+.admin-deposits-state strong,
+.admin-deposit-review-empty strong {
+  color: #eaf3ed;
+  font-size: 12px;
+}
+
+.admin-deposits-empty-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  margin-bottom: 3px;
+  border: 1px solid rgba(66, 232, 121, 0.16);
+  border-radius: 14px;
+  background: rgba(36, 214, 90, 0.08);
+  color: #42e879;
+}
+
+.admin-deposits-empty-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.admin-deposit-review-content {
+  display: grid;
+  gap: 16px;
+  padding: 0 20px 20px;
+}
+
+.admin-deposit-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+  margin: 0;
+}
+
+.admin-deposit-details > div {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.admin-deposit-details dt {
+  margin-bottom: 5px;
+  color: #8fa195;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.admin-deposit-details dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #edf5ef;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-cheque-images {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-cheque-image-panel {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.admin-cheque-image-panel > p {
+  margin: 0 0 8px;
+  color: #dce8df;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.admin-cheque-image-panel a {
+  display: grid;
+  gap: 7px;
+  color: #42e879;
+  font-size: 9px;
+  text-decoration: none;
+}
+
+.admin-cheque-image-panel a:hover {
+  color: #8df4ad;
+}
+
+.admin-cheque-image-panel img,
+.admin-cheque-image-placeholder {
+  display: grid;
+  width: 100%;
+  height: 126px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: #10251a;
+  color: #829388;
+  object-fit: contain;
+}
+
+.admin-cheque-image-panel a > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-cheque-image-panel a > span svg {
+  width: 12px;
+  height: 12px;
+}
+
+.admin-deposit-review-content textarea {
+  min-height: 82px;
+  padding: 11px 12px;
+  resize: vertical;
+}
+
+.admin-deposit-review-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.admin-deposit-review-empty > div {
+  display: flex;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #91a397;
+  text-align: center;
+}
+
+.admin-deposit-review-empty > div > span:last-child {
+  max-width: 230px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+  .admin-workspace-content {
+    padding: 23px 14px 32px;
+  }
+
+  .admin-workspace-page-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .admin-workspace-page-heading h1 {
+    font-size: 25px;
+  }
+
+  .admin-workspace [data-slot="card-header"] {
+    padding: 17px 16px 12px;
+  }
+
+  .admin-workspace [data-slot="card-content"] {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .admin-workspace [data-slot="card-content"].p-0 {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  .admin-workspace table {
+    min-width: 620px;
+  }
+
+  .admin-workspace-dialog {
+    width: calc(100vw - 24px);
+    padding: 20px;
+  }
+
+  .admin-deposits-count {
+    display: none;
+  }
+
+  .admin-deposit-review-content {
+    padding: 0 15px 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-deposit-item {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .admin-deposit-item-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .admin-deposit-item-summary {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .admin-deposit-details,
+  .admin-cheque-images,
+  .admin-deposit-review-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-cheque-image-panel img,
+  .admin-cheque-image-placeholder {
+    height: 165px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-workspace *,
+  .admin-workspace *::before,
+  .admin-workspace *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
