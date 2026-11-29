@@ -136,14 +136,14 @@ const SupportSection = () => {
             <Mail className="h-8 w-8 mx-auto mb-2 text-primary" />
             <h3 className="font-semibold mb-1">Email Support</h3>
             <p className="text-sm text-muted-foreground mb-3">
-              customerservice@alturesfinance.com
+              customerservice@westbridge-finance.com
             </p>
             <Button
               variant="outline"
               size="sm"
               className="w-full"
               onClick={() => {
-                const mailto = 'mailto:customerservice@alturesfinance.com';
+                const mailto = 'mailto:customerservice@westbridge-finance.com';
                 window.location.href = mailto;
               }}
               aria-label="Send email"

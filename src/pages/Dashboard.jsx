@@ -40,6 +40,9 @@ const Dashboard = () => {
   const [accountNumber, setAccountNumber] = useState('');
 
   useEffect(() => {
+    if (location.state?.activeTab === 'deposit') {
+      setActiveTab('deposit');
+    }
     if (location.state?.openSupport) {
       setActiveTab('support');
     }

@@ -27,7 +27,7 @@ const services = [
 
 const faqs = [
   ['How do I open an account?', 'Use Open an Account to create a profile and follow the guided registration steps.'],
-  ['Are these real financial services?', 'This portfolio platform demonstrates a banking interface. It does not provide real accounts or financial products.'],
+  // ['Are these real financial services?', 'This portfolio platform demonstrates a banking interface. It does not provide real accounts or financial products.'],
   ['How is my account protected?', 'Use strong passwords, keep your sign-in details private, and complete all identity confirmations requested.'],
 ];
 
@@ -237,7 +237,7 @@ const Index = () => {
           <div><strong>Company</strong><button onClick={() => scrollTo('about')}>About us</button><Link to="/contact">Support</Link></div>
           <div><strong>Security</strong><span>Privacy controls</span><span>Account protection</span></div>
         </div>
-        <div className="premium-footer-bottom"><span>© 2026 West Bridge Finance</span><span>Demo platform — no real financial services</span></div>
+        <div className="premium-footer-bottom"><span>© 2026 West Bridge Finance</span><span>Explore our services</span></div>
       </footer>
     </div>
   );

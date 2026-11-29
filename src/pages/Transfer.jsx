@@ -5,12 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import TransactionProgress from '@/components/TransactionProgress';
 import PendingTransactionReceipt from '@/components/PenndingTransactionReceipt.jsx';
 import TransactionReceipt from '@/components/TransactionReceipt.jsx';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, CircleAlert, Send } from 'lucide-react';
 import SecurityPinField from '@/components/SecurityPinField';
 import  supabase from '@/lib/supabaseClient';
 import { sendTransactionSuccessEmail } from '@/services/emailService';
@@ -29,6 +29,7 @@ const Transfer = () => {
   const [pendingTxId, setPendingTxId] = useState(null);
   const [receiptData, setReceiptData] = useState(null);
   const [showLockedModal, setShowLockedModal] = useState(false);
+  const [showInsufficientFunds, setShowInsufficientFunds] = useState(false);
   const [formData, setFormData] = useState({
     accountName: '',
     accountNumber: '',
@@ -91,47 +92,22 @@ const Transfer = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!selectedAccount) return;
-    if (parseFloat(formData.amount) <= 0) return;
+    const amount = Number(formData.amount);
+    if (!Number.isFinite(amount) || amount <= 0) return;
 
-    const proceedBtn = document.getElementById('proceedTransferBtn');
-    // Disable button to prevent multiple clicks
-    if (proceedBtn) {
-      proceedBtn.disabled = true;
-      proceedBtn.textContent = 'Processing...';
-    }
-
-    // Validate balance
-    const amount = parseFloat(formData.amount);
-    if (
-      (selectedAccount === 'checking' && amount > balance.checking) ||
-      (selectedAccount === 'savings' && amount > balance.savings)
-    ) {
-      alert('Insufficient funds in the selected account.');
-      document.getElementById('amount').style.borderColor = 'red';
-      document.getElementById('amount').style.borderWidth = '2px';
-      setShowPinModal(false);
-      setShowProgress(false);
-      setShowReceipt(false);
-      return;
-    } else if (amount < 10) {
+    if (amount < 10) {
       alert('Minimum transfer amount is $10.');
-      document.getElementById('amount').style.borderColor = 'red';
-      document.getElementById('amount').style.borderWidth = '2px';
-      setShowPinModal(false);
-      setShowProgress(false);
-      setShowReceipt(false);
       return;
-    } else {
-      // Clear any previous error styles
-      document.getElementById('amount').style.borderColor = '';
-      document.getElementById('amount').style.borderWidth = '';
-
-      setTransferPin('');
-      openConfirmModal();
-
-
     }
 
+    const availableBalance = Number(balance?.[selectedAccount] ?? 0);
+    if (amount > availableBalance) {
+      setShowInsufficientFunds(true);
+      return;
+    }
+
+    setTransferPin('');
+    openConfirmModal();
   }
 
   {/* // Confirm Transfer modal + handlers */}
@@ -162,13 +138,19 @@ const Transfer = () => {
 
     // Revalidate the transfer details before requesting the PIN.
     const amount = parseFloat(formData.amount);
-    if (!selectedAccount || isNaN(amount) || amount <= 0) {
+    if (!selectedAccount || !Number.isFinite(amount) || amount < 10) {
       alert('Please select an account and enter a valid amount.');
       closeConfirmModal();
       if (confirmBtn) {
         confirmBtn.disabled = false;
         confirmBtn.textContent = 'Confirm & Continue';
       }
+      return;
+    }
+    const availableBalance = Number(balance?.[selectedAccount] ?? 0);
+    if (amount > availableBalance) {
+      setShowConfirmModal(false);
+      setShowInsufficientFunds(true);
       return;
     }
     // disable confirm button to prevent multiple clicks
@@ -185,35 +167,6 @@ const Transfer = () => {
     setShowConfirmModal(false);
     setShowPinModal(true);
   };
-
-  // inject a small script so the existing form submit opens the confirm modal
-  // Replace the form submission behavior to show confirmation first.
-  useEffect(() => {
-    const form = document.querySelector('form');
-    if (!form) return;
-    const onSubmit = (e) => {
-      // Intercept the form submission so confirmation happens first.
-      e.preventDefault();
-
-      // Basic client-side validations
-      if (!selectedAccount) {
-        alert('Please select an account to transfer from.');
-        return;
-      }
-      const amount = parseFloat(formData.amount);
-      if (isNaN(amount) || amount <= 0) {
-        alert('Please enter a valid amount.');
-        document.getElementById('amount').style.borderColor = 'red';
-        document.getElementById('amount').style.borderWidth = '2px';
-        return;
-      }
-      // show confirmation modal
-      openConfirmModal();
-    };
-
-    form.addEventListener('submit', onSubmit);
-    return () => form.removeEventListener('submit', onSubmit);
-  }, [formData, selectedAccount, balance, userSession]);
 
   const handlePinSubmit = async () => {
    if (transferPin.length !== 4) {
@@ -269,7 +222,32 @@ const Transfer = () => {
         p_note: formData.note,
         p_transfer_pin: transferPin,
       });
-      if (transferError) throw transferError;
+      if (transferError) {
+        if (transferError.message?.toLowerCase().includes('insufficient funds')) {
+          const { data: refreshedAccount, error: balanceRefreshError } = await supabase
+            .from('accounts')
+            .select('checking_account_balance, savings_account_balance')
+            .eq('id', userSession.id)
+            .maybeSingle();
+
+          if (balanceRefreshError) {
+            console.error('Could not refresh account balances after a rejected transfer:', balanceRefreshError);
+          } else if (refreshedAccount) {
+            setBalance({
+              checking: refreshedAccount.checking_account_balance,
+              savings: refreshedAccount.savings_account_balance,
+            });
+          }
+
+          setTransferPin('');
+          setShowPinModal(false);
+          setShowConfirmModal(false);
+          setShowInsufficientFunds(true);
+          transactionSubmissionInProgress.current = false;
+          return;
+        }
+        throw transferError;
+      }
       setTransferPin('');
       if (!transaction) {
         transactionSubmissionInProgress.current = false;
@@ -508,6 +486,48 @@ const Transfer = () => {
       ) )} 
       </div>
 
+      <Dialog open={showInsufficientFunds} onOpenChange={setShowInsufficientFunds}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="items-center text-center">
+            <div className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-500">
+              <CircleAlert className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <DialogTitle className="text-xl">Not enough available funds</DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              This transfer has not been submitted. Add funds to your account or lower the transfer amount.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 rounded-xl border bg-muted/30 p-4">
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="text-muted-foreground">Transfer amount</span>
+              <span className="font-semibold">${(Number(formData.amount) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="text-muted-foreground">From account</span>
+              <span className="font-medium">{selectedAccount === 'checking' ? 'Checking' : 'Savings'}</span>
+            </div>
+            <div className="flex items-center justify-between gap-4 border-t pt-3 text-sm">
+              <span className="text-muted-foreground">Available balance</span>
+              <span className="font-semibold">${Number(balance?.[selectedAccount] ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button type="button" variant="outline" onClick={() => setShowInsufficientFunds(false)}>
+              Adjust transfer
+            </Button>
+            <Button
+              type="button"
+              onClick={() => navigate('/dashboard', { state: { activeTab: 'deposit' } })}
+            >
+              <ArrowDownToLine className="mr-2 h-4 w-4" />
+              Go to Deposit
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Confirm Transfer Details  */}
       {/* // Confirm dialog UI */}
       <Dialog open={showConfirmModal} onOpenChange={setShowConfirmModal}>
@@ -518,7 +538,7 @@ const Transfer = () => {
 
           <div className="space-y-4">
             <div className="text-sm text-muted-foreground">
-              Review the transfer details below before confirming. A 6-digit security PIN is required.
+              Review the transfer details below before confirming. Your 4-digit transfer PIN will be required.
             </div>
 
             <div className="grid grid-cols-1 gap-2">
