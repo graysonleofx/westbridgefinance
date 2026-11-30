@@ -59,8 +59,8 @@ const Login = () => {
 
     document.getElementById('login-button').innerText = 'Logging in...';
 
-    const { error: existingSessionError } = await supabase.auth.signOut();
-    if (existingSessionError) {
+    const { error: existingSessionError } = await supabase.auth.signOut({ scope: 'local' });
+    if (existingSessionError && existingSessionError.name !== 'AuthSessionMissingError') {
       toast({ title: 'Unable to start sign in', description: existingSessionError.message, variant: 'destructive' });
       document.getElementById('login-button').disabled = false;
       document.getElementById('login-button').innerText = 'Log In Securely';
