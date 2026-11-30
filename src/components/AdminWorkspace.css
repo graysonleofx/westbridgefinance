@@ -1,34 +1,34 @@
 .admin-workspace,
 .admin-workspace-dialog,
 .admin-workspace-popover {
-  --background: 149 54% 7%;
-  --foreground: 140 15% 98%;
-  --card: 145 33% 12%;
-  --card-foreground: 140 15% 98%;
-  --popover: 145 33% 12%;
-  --popover-foreground: 140 15% 98%;
-  --primary: 140 68% 51%;
-  --primary-foreground: 149 54% 7%;
-  --secondary: 145 25% 16%;
-  --secondary-foreground: 140 15% 98%;
-  --muted: 145 25% 16%;
-  --muted-foreground: 140 11% 68%;
-  --accent: 145 72% 69%;
-  --accent-foreground: 149 54% 7%;
+  --background: 214 55% 8%;
+  --foreground: 210 30% 97%;
+  --card: 215 42% 14%;
+  --card-foreground: 210 30% 97%;
+  --popover: 215 42% 14%;
+  --popover-foreground: 210 30% 97%;
+  --primary: 214 80% 56%;
+  --primary-foreground: 214 55% 8%;
+  --secondary: 215 45% 21%;
+  --secondary-foreground: 210 30% 97%;
+  --muted: 215 45% 21%;
+  --muted-foreground: 214 22% 72%;
+  --accent: 211 100% 72%;
+  --accent-foreground: 214 55% 8%;
   --destructive: 0 62% 48%;
   --destructive-foreground: 0 0% 100%;
-  --border: 140 13% 20%;
-  --input: 140 13% 20%;
-  --ring: 140 68% 51%;
+  --border: 215 26% 25%;
+  --input: 215 26% 25%;
+  --ring: 214 80% 56%;
   color-scheme: dark;
 }
 
 .admin-workspace {
   min-width: 0;
   background:
-    radial-gradient(ellipse at 86% 0, rgba(36, 214, 90, 0.075), transparent 34%),
-    #071b12;
-  color: #f5faf6;
+    radial-gradient(ellipse at 86% 0, rgba(40, 121, 232, 0.075), transparent 34%),
+    #06162b;
+  color: #f5f8fc;
   font-family: "DM Sans", Inter, system-ui, sans-serif;
 }
 
@@ -50,8 +50,8 @@
   z-index: 20;
   min-height: 64px;
   border-color: rgba(255, 255, 255, 0.08) !important;
-  background: rgba(7, 27, 18, 0.92) !important;
-  color: #f5faf6;
+  background: rgba(4, 16, 35, 0.92) !important;
+  color: #f5f8fc;
   backdrop-filter: blur(16px);
 }
 
@@ -66,12 +66,12 @@
 }
 
 .admin-workspace-mobile-header button {
-  color: #dce8df;
+  color: #dce6f2;
 }
 
 .admin-workspace-mobile-header button:hover {
   background: rgba(255, 255, 255, 0.07);
-  color: #42e879;
+  color: #72b7ff;
 }
 
 .admin-workspace-page-heading {
@@ -87,7 +87,7 @@
   align-items: center;
   gap: 11px;
   margin: 0;
-  color: #f7fbf8;
+  color: #f5f8fc;
   font-size: clamp(25px, 3vw, 34px);
   font-weight: 750;
   letter-spacing: -0.045em;
@@ -97,25 +97,25 @@
 .admin-workspace-page-heading h1 svg {
   width: 25px;
   height: 25px;
-  color: #42e879;
+  color: #72b7ff;
 }
 
 .admin-workspace-page-heading p {
   margin: 8px 0 0;
-  color: #a8b8ad;
+  color: #b5c2d2;
   font-size: 13px;
   line-height: 1.5;
 }
 
 .admin-workspace .text-muted-foreground {
-  color: #a8b8ad;
+  color: #b5c2d2;
 }
 
 .admin-workspace [data-slot="card"] {
   border-color: rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  background: linear-gradient(145deg, rgba(23, 45, 33, 0.98), rgba(16, 37, 26, 0.98));
-  color: #f5faf6;
+  background: linear-gradient(145deg, rgba(16, 43, 80, 0.98), rgba(7, 26, 54, 0.98));
+  color: #f5f8fc;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.14);
 }
 
@@ -125,14 +125,14 @@
 }
 
 .admin-workspace [data-slot="card-title"] {
-  color: #f5faf6;
+  color: #f5f8fc;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.015em;
 }
 
 .admin-workspace [data-slot="card-description"] {
-  color: #98aa9d;
+  color: #9dacbf;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -142,7 +142,7 @@
 }
 
 .admin-workspace label {
-  color: #dce8df;
+  color: #dce6f2;
   font-size: 12px;
   font-weight: 600;
 }
@@ -153,51 +153,51 @@
   min-height: 44px;
   border-color: rgba(255, 255, 255, 0.1);
   border-radius: 11px;
-  background-color: #10251a;
-  color: #f7fbf8;
+  background-color: #0b2344;
+  color: #f5f8fc;
 }
 
 .admin-workspace input::placeholder,
 .admin-workspace textarea::placeholder {
-  color: #829388;
+  color: #8293aa;
 }
 
 .admin-workspace input:focus-visible,
 .admin-workspace textarea:focus-visible,
 .admin-workspace [role="combobox"]:focus-visible {
-  border-color: #24d65a;
-  outline: 3px solid rgba(36, 214, 90, 0.12);
+  border-color: #2879e8;
+  outline: 3px solid rgba(40, 121, 232, 0.12);
   outline-offset: 1px;
 }
 
 .admin-workspace input:disabled,
 .admin-workspace input[readonly] {
   background: rgba(255, 255, 255, 0.045);
-  color: #a8b8ad;
+  color: #b5c2d2;
 }
 
 .admin-workspace button.bg-primary,
 .admin-workspace button[class*="bg-primary"] {
-  background-color: #24d65a;
-  color: #071b12;
+  background-color: #2879e8;
+  color: #06162b;
   font-weight: 700;
 }
 
 .admin-workspace button.bg-primary:hover,
 .admin-workspace button[class*="bg-primary"]:hover {
-  background-color: #42e879;
+  background-color: #72b7ff;
 }
 
 .admin-workspace button[class*="border-input"],
 .admin-workspace button[class*="variant-outline"] {
   border-color: rgba(255, 255, 255, 0.12);
-  color: #e4eee7;
+  color: #e4ecf7;
 }
 
 .admin-workspace button[class*="border-input"]:hover,
 .admin-workspace button[class*="variant-outline"]:hover {
-  border-color: rgba(66, 232, 121, 0.32);
-  background: rgba(66, 232, 121, 0.07);
+  border-color: rgba(114, 183, 255, 0.32);
+  background: rgba(114, 183, 255, 0.07);
   color: #fff;
 }
 
@@ -212,7 +212,7 @@
 }
 
 .admin-workspace thead th {
-  color: #9fb1a4;
+  color: #9eafc4;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.07em;
@@ -225,11 +225,11 @@
 }
 
 .admin-workspace tbody tr:hover {
-  background: rgba(66, 232, 121, 0.045);
+  background: rgba(114, 183, 255, 0.045);
 }
 
 .admin-workspace tbody td {
-  color: #e3ede6;
+  color: #e3ebf5;
   font-size: 12px;
 }
 
@@ -240,8 +240,8 @@
 }
 
 .admin-workspace [data-slot="badge"].bg-primary {
-  border-color: rgba(66, 232, 121, 0.2);
-  background: rgba(36, 214, 90, 0.11);
+  border-color: rgba(114, 183, 255, 0.2);
+  background: rgba(40, 121, 232, 0.11);
   color: #86eda1;
 }
 
@@ -257,8 +257,8 @@
   overflow-y: auto;
   border-color: rgba(255, 255, 255, 0.1);
   border-radius: 18px;
-  background: linear-gradient(145deg, #172d21, #10251a);
-  color: #f5faf6;
+  background: linear-gradient(145deg, #102b50, #0b2344);
+  color: #f5f8fc;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
 }
 
@@ -267,11 +267,11 @@
 }
 
 .admin-workspace-dialog [data-slot="dialog-description"] {
-  color: #a8b8ad;
+  color: #b5c2d2;
 }
 
 .admin-workspace-dialog label {
-  color: #dce8df;
+  color: #dce6f2;
   font-size: 12px;
   font-weight: 600;
 }
@@ -282,27 +282,27 @@
   min-height: 44px;
   border-color: rgba(255, 255, 255, 0.1);
   border-radius: 11px;
-  background-color: #10251a;
-  color: #f7fbf8;
+  background-color: #0b2344;
+  color: #f5f8fc;
 }
 
 .admin-workspace-popover {
   z-index: 100;
   border-color: rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  background: #172d21;
-  color: #f5faf6;
+  background: #102b50;
+  color: #f5f8fc;
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36);
 }
 
 .admin-workspace-popover [role="option"]:focus,
 .admin-workspace-popover [data-highlighted] {
-  background: rgba(66, 232, 121, 0.1);
+  background: rgba(114, 183, 255, 0.1);
   color: #fff;
 }
 
 .admin-workspace .overflow-x-auto {
-  scrollbar-color: #31533b #10251a;
+  scrollbar-color: #31533b #0b2344;
   scrollbar-width: thin;
 }
 
@@ -315,12 +315,12 @@
 
 .admin-deposits-menu {
   flex: 0 0 auto;
-  color: #dce8df;
+  color: #dce6f2;
 }
 
 .admin-deposits-menu:hover {
   background: rgba(255, 255, 255, 0.07);
-  color: #42e879;
+  color: #72b7ff;
 }
 
 .admin-deposits-count {
@@ -351,10 +351,10 @@
   height: 34px;
   flex: 0 0 34px;
   place-items: center;
-  border: 1px solid rgba(66, 232, 121, 0.16);
+  border: 1px solid rgba(114, 183, 255, 0.16);
   border-radius: 11px;
-  background: rgba(36, 214, 90, 0.1);
-  color: #42e879;
+  background: rgba(40, 121, 232, 0.1);
+  color: #72b7ff;
   font-size: 12px;
   font-weight: 800;
 }
@@ -379,25 +379,25 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 13px;
   background: rgba(255, 255, 255, 0.025);
-  color: #eff7f1;
+  color: #f0f5fb;
   text-align: left;
   transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .admin-deposit-item:hover {
   transform: translateY(-1px);
-  border-color: rgba(66, 232, 121, 0.2);
-  background: rgba(66, 232, 121, 0.045);
+  border-color: rgba(114, 183, 255, 0.2);
+  background: rgba(114, 183, 255, 0.045);
 }
 
 .admin-deposit-item.is-selected {
-  border-color: rgba(66, 232, 121, 0.42);
-  background: rgba(36, 214, 90, 0.09);
-  box-shadow: inset 3px 0 #42e879;
+  border-color: rgba(114, 183, 255, 0.42);
+  background: rgba(40, 121, 232, 0.09);
+  box-shadow: inset 3px 0 #72b7ff;
 }
 
 .admin-deposit-item:focus-visible {
-  outline: 2px solid #42e879;
+  outline: 2px solid #72b7ff;
   outline-offset: 2px;
 }
 
@@ -407,8 +407,8 @@
   height: 36px;
   place-items: center;
   border-radius: 11px;
-  background: rgba(36, 214, 90, 0.1);
-  color: #42e879;
+  background: rgba(40, 121, 232, 0.1);
+  color: #72b7ff;
 }
 
 .admin-deposit-item-icon svg {
@@ -426,7 +426,7 @@
 
 .admin-deposit-item-main strong {
   overflow: hidden;
-  color: #f3f8f4;
+  color: #f4f7fc;
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -434,7 +434,7 @@
 
 .admin-deposit-item-main small {
   overflow: hidden;
-  color: #91a397;
+  color: #92a3bb;
   font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -446,7 +446,7 @@
 }
 
 .admin-deposit-item-summary > strong {
-  color: #f5faf6;
+  color: #f5f8fc;
   font-size: 11px;
   text-align: right;
   white-space: nowrap;
@@ -473,7 +473,7 @@
 }
 
 .admin-deposits-state > svg {
-  color: #42e879;
+  color: #72b7ff;
 }
 
 .admin-deposits-state strong,
@@ -488,10 +488,10 @@
   height: 42px;
   place-items: center;
   margin-bottom: 3px;
-  border: 1px solid rgba(66, 232, 121, 0.16);
+  border: 1px solid rgba(114, 183, 255, 0.16);
   border-radius: 14px;
-  background: rgba(36, 214, 90, 0.08);
-  color: #42e879;
+  background: rgba(40, 121, 232, 0.08);
+  color: #72b7ff;
 }
 
 .admin-deposits-empty-icon svg {
@@ -522,7 +522,7 @@
 
 .admin-deposit-details dt {
   margin-bottom: 5px;
-  color: #8fa195;
+  color: #8fa1ba;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.07em;
@@ -553,7 +553,7 @@
 
 .admin-cheque-image-panel > p {
   margin: 0 0 8px;
-  color: #dce8df;
+  color: #dce6f2;
   font-size: 10px;
   font-weight: 700;
   text-transform: capitalize;
@@ -562,7 +562,7 @@
 .admin-cheque-image-panel a {
   display: grid;
   gap: 7px;
-  color: #42e879;
+  color: #72b7ff;
   font-size: 9px;
   text-decoration: none;
 }
@@ -579,8 +579,8 @@
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
-  background: #10251a;
-  color: #829388;
+  background: #0b2344;
+  color: #8293aa;
   object-fit: contain;
 }
 
@@ -614,7 +614,7 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
-  color: #91a397;
+  color: #92a3bb;
   text-align: center;
 }
 

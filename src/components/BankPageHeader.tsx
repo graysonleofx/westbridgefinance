@@ -1,19 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Landmark, LockKeyhole, Menu, UserRoundPlus, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, LockKeyhole, Menu, UserRoundPlus, X } from 'lucide-react';
+import BrandLogo from '@/components/BrandLogo';
 import './BankPages.css';
 
 type BankPageHeaderProps = {
   page: 'login' | 'signup' | 'contact';
 };
 
-const navigation = ['Checking & Savings', 'Credit Cards', 'Loans', 'Mortgages', 'Investing & Retirement'];
+const navigation = [
+  { label: 'Home', to: '/' },
+  { label: 'Services', to: '/#services' },
+  { label: 'Cards', to: '/#cards' },
+  { label: 'About Us', to: '/#about' },
+  { label: 'Support', to: '/#support' },
+];
 
 function Brand() {
   return (
     <Link to="/" className="bank-page-brand" aria-label="West Bridge Finance home">
-      <span className="bank-page-brand-mark"><Landmark size={19} aria-hidden="true" /></span>
-      <span>West Bridge <strong>Finance</strong></span>
+      <BrandLogo variant="wordmark" />
     </Link>
   );
 }
@@ -44,7 +50,7 @@ const BankPageHeader = ({ page }: BankPageHeaderProps) => {
       <div className="bank-page-header-main">
         <Brand />
         <nav className="bank-page-desktop-nav" aria-label="Main navigation">
-          {navigation.map((item) => <Link key={item} to="/#banking-categories">{item}</Link>)}
+          {navigation.map((item) => <Link key={item.label} to={item.to}>{item.label}</Link>)}
         </nav>
         <div className="bank-page-header-actions">
           <Link className="bank-page-primary-action is-header-action" to={primaryAction.to}>
@@ -73,8 +79,8 @@ const BankPageHeader = ({ page }: BankPageHeaderProps) => {
           <button type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
         </div>
         {navigation.map((item, index) => (
-          <Link key={item} to="/#banking-categories" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
-            <span>{String(index + 1).padStart(2, '0')}</span>{item}<ArrowRight size={16} aria-hidden="true" />
+          <Link key={item.label} to={item.to} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
+            <span>{String(index + 1).padStart(2, '0')}</span>{item.label}<ArrowRight size={16} aria-hidden="true" />
           </Link>
         ))}
         <div className="bank-page-mobile-nav-actions">

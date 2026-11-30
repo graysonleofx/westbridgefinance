@@ -1,0 +1,37 @@
+.premium-info-page.premium-info-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 85% 4%, rgba(40, 121, 232, 0.12), transparent 25%),
+    #06162b;
+  color: #dce6f2;
+}
+
+.premium-info-page .bg-white {
+  background-color: #102b50;
+}
+
+.premium-info-page .bg-white\/95 {
+  background-color: rgba(16, 43, 80, 0.95);
+}
+
+.premium-info-page .text-slate-900,
+.premium-info-page .text-slate-800 {
+  color: #f0f5fb;
+}
+
+.premium-info-page .text-slate-700 {
+  color: #dce6f2;
+}
+
+.premium-info-page .border-slate-100,
+.premium-info-page .border-slate-200 {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.premium-info-page .hover\:bg-slate-50:hover {
+  background-color: #17365e;
+}
+
+.premium-info-page .to-white\/80 {
+  --tw-gradient-to: rgba(6, 22, 43, 0.8) var(--tw-gradient-to-position);
+}

@@ -13,11 +13,14 @@ import TransactionReceipt from '@/components/TransactionReceipt.jsx';
 import { ArrowDownToLine, ArrowLeft, CircleAlert, Send } from 'lucide-react';
 import SecurityPinField from '@/components/SecurityPinField';
 import  supabase from '@/lib/supabaseClient';
+import fetchAccountBalances from '@/lib/accountBalances';
+import { useToast } from '@/hooks/use-toast';
 import { sendTransactionSuccessEmail } from '@/services/emailService';
 import '@/components/BankPages.css';
 
 const Transfer = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [showPinModal, setShowPinModal] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
@@ -255,12 +258,21 @@ const Transfer = () => {
         return;
       }
 
-      const newBalance = {
+      const estimatedBalance = {
         ...balance,
-        [selectedAccount]: balance[selectedAccount] - amount,
+        [selectedAccount]: Number(balance[selectedAccount] ?? 0) - amount,
       };
-
-      setBalance(newBalance);
+      setBalance(estimatedBalance);
+      void fetchAccountBalances(authenticatedUser.id)
+        .then(setBalance)
+        .catch((balanceError) => {
+          console.error('Transfer succeeded, but the latest account balance could not be refreshed:', balanceError);
+          toast({
+            title: 'Transfer completed',
+            description: 'The transaction succeeded, but the latest balance could not be loaded. Refresh your dashboard to see the updated amount.',
+          });
+        });
+      transactionSubmissionInProgress.current = false;
 
       setReceiptData({
         accountName: formData.accountName,

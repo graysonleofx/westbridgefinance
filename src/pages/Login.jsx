@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Lock, Eye, EyeOff, ShieldAlert, Headphones } from 'lucide-react';
+import BankPageHeader from '@/components/BankPageHeader';
 import SecurityPinField from '@/components/SecurityPinField';
 import supabase, { createTemporarySupabaseClient } from '@/lib/supabaseClient';
 import { useToast } from '@/hooks/use-toast';
@@ -292,7 +293,7 @@ const Login = () => {
 
   return (
     <div className="alturas-page alturas-auth-page">
-      {/* <BankPageHeader page="login" /> */}
+      <BankPageHeader page="login" />
       <main className="alturas-page-content alturas-auth-layout">
           <Card className="alturas-auth-panel">
             <CardHeader className="text-center">
@@ -471,7 +472,7 @@ const Login = () => {
           <DialogHeader>
             <DialogTitle>Enter your login PIN</DialogTitle>
           </DialogHeader>
-          <div className="space-y-5 text-center">
+          <div className="login-pin-verification-content">
             <p className="text-sm text-muted-foreground">
               Confirm your identity with your 6-digit PIN to continue to your dashboard.
             </p>

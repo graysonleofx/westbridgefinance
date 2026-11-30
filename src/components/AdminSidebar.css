@@ -34,10 +34,10 @@
   flex-direction: column;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   background:
-    radial-gradient(circle at 0 0, rgba(36, 214, 90, 0.11), transparent 34%),
-    linear-gradient(165deg, #10251a 0%, #071b12 78%);
+    radial-gradient(circle at 0 0, rgba(40, 121, 232, 0.11), transparent 34%),
+    linear-gradient(165deg, #0b2344 0%, #06162b 78%);
   box-shadow: 22px 0 60px rgba(0, 0, 0, 0.3);
-  color: #f5faf6;
+  color: #f5f8fc;
   transform: translateX(-105%);
   transition: transform 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
   pointer-events: auto;
@@ -62,15 +62,20 @@
   height: 42px;
   flex: 0 0 42px;
   place-items: center;
-  border: 1px solid rgba(66, 232, 121, 0.26);
+  border: 1px solid rgba(114, 183, 255, 0.26);
   border-radius: 14px;
-  background: linear-gradient(145deg, rgba(66, 232, 121, 0.2), rgba(36, 214, 90, 0.06));
-  color: #42e879;
+  background: linear-gradient(145deg, rgba(114, 183, 255, 0.2), rgba(40, 121, 232, 0.06));
+  color: #72b7ff;
 }
 
 .admin-sidebar-brand-mark svg {
   width: 21px;
   height: 21px;
+}
+
+.admin-sidebar-brand-mark .brand-logo-mark {
+  width: 42px;
+  height: 28px;
 }
 
 .admin-sidebar-brand-copy {
@@ -88,13 +93,13 @@
 }
 
 .admin-sidebar-brand-copy span {
-  color: #a8b8ad;
+  color: #b5c2d2;
   font-size: 11px;
 }
 
 .admin-sidebar-close {
   display: inline-flex;
-  color: #a8b8ad;
+  color: #b5c2d2;
 }
 
 .admin-sidebar-close:hover {
@@ -110,7 +115,7 @@
 
 .admin-sidebar-label {
   margin: 0 10px 12px;
-  color: #7f9185;
+  color: #91a2ba;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -133,7 +138,7 @@
   padding: 0 12px;
   border: 1px solid transparent;
   border-radius: 12px;
-  color: #a8b8ad;
+  color: #b5c2d2;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -143,7 +148,7 @@
 .admin-sidebar-link svg {
   width: 18px;
   height: 18px;
-  color: #8ca094;
+  color: #90a2bd;
   transition: color 160ms ease;
 }
 
@@ -155,13 +160,13 @@
 
 .admin-sidebar-link:hover svg,
 .admin-sidebar-link.is-active svg {
-  color: #42e879;
+  color: #72b7ff;
 }
 
 .admin-sidebar-link.is-active {
-  border-color: rgba(66, 232, 121, 0.16);
-  background: linear-gradient(90deg, rgba(36, 214, 90, 0.16), rgba(36, 214, 90, 0.045));
-  color: #f5fff7;
+  border-color: rgba(114, 183, 255, 0.16);
+  background: linear-gradient(90deg, rgba(40, 121, 232, 0.16), rgba(40, 121, 232, 0.045));
+  color: #f5f9ff;
 }
 
 .admin-sidebar-link.is-active::before {
@@ -171,7 +176,7 @@
   left: -1px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: #42e879;
+  background: #72b7ff;
   content: "";
 }
 
@@ -193,10 +198,10 @@
   height: 34px;
   flex: 0 0 34px;
   place-items: center;
-  border: 1px solid rgba(66, 232, 121, 0.2);
+  border: 1px solid rgba(114, 183, 255, 0.2);
   border-radius: 50%;
-  background: rgba(36, 214, 90, 0.12);
-  color: #42e879;
+  background: rgba(40, 121, 232, 0.12);
+  color: #72b7ff;
   font-size: 12px;
   font-weight: 800;
 }
@@ -214,7 +219,7 @@
 }
 
 .admin-sidebar-role small {
-  color: #8ca094;
+  color: #90a2bd;
   font-size: 10px;
 }
 

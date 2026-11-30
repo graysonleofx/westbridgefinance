@@ -20,6 +20,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import BrandLogo from '@/components/BrandLogo';
 import supabase from '@/lib/supabaseClient'; 
 import './AdminDashboard.css';
 
@@ -196,7 +197,7 @@ const AdminDashboard = () => {
             >
               <Menu aria-hidden="true" />
             </Button>
-            <span className="admin-topbar-brand">West Bridge <strong>Finance</strong></span>
+            <span className="admin-topbar-brand"><BrandLogo variant="mark" />West Bridge <strong>Finance</strong></span>
             <span className="admin-topbar-divider" aria-hidden="true">/</span>
             <span className="admin-topbar-current">Overview</span>
           </div>

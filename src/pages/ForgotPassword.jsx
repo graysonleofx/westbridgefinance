@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import BrandLogo from '@/components/BrandLogo';
 import supabase from '@/lib/supabaseClient';
 
 const ForgotPassword = () => {
@@ -41,7 +42,7 @@ const ForgotPassword = () => {
     <div className="alturas-page alturas-auth-page auth-recovery-page">
       <main className="alturas-page-content alturas-auth-layout">
         <Link to="/" className="auth-page-brand" aria-label="West Bridge Finance home">
-          <span className="auth-page-brand-mark"><KeyRound size={19} aria-hidden="true" /></span>
+          <BrandLogo variant="mark" />
           <span>West Bridge <strong>Finance</strong></span>
         </Link>
         <Card className="alturas-auth-panel">

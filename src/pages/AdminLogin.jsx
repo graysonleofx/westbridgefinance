@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowRight, Check, Eye, EyeOff, Landmark, LoaderCircle, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, LoaderCircle, LockKeyhole, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import BrandLogo from '@/components/BrandLogo';
 import supabase from '@/lib/supabaseClient';
 import '@/components/BankPages.css';
 import './AdminLogin.css';
@@ -89,7 +90,7 @@ const AdminLogin = () => {
     <div className="alturas-page alturas-auth-page admin-login-page">
       <main className="admin-login-layout">
         <Link to="/" className="auth-page-brand admin-login-brand" aria-label="West Bridge Finance home">
-          <span className="auth-page-brand-mark"><Landmark size={19} aria-hidden="true" /></span>
+          <BrandLogo variant="mark" />
           <span>West Bridge <strong>Finance</strong></span>
         </Link>
 

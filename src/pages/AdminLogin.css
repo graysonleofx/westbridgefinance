@@ -36,7 +36,7 @@
   max-width: 460px;
   margin: 0 auto;
   border-radius: 22px !important;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(66, 232, 121, 0.035) !important;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(114, 183, 255, 0.035) !important;
 }
 
 .admin-login-page .admin-login-card-header {
@@ -60,7 +60,7 @@
 
 .admin-login-card-kicker {
   margin: 0;
-  color: #42e879;
+  color: #72b7ff;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.15em;
@@ -76,7 +76,7 @@
 .admin-login-page .admin-login-card-header [data-slot='card-description'] {
   max-width: 300px;
   margin: 0 auto;
-  color: #a8b8ad;
+  color: #b5c2d2;
   font-size: 12px;
   line-height: 1.55;
 }
@@ -92,7 +92,7 @@
 }
 
 .admin-login-page .admin-login-form label {
-  color: #e4eee7;
+  color: #e4ecf7;
   font-size: 12px;
   font-weight: 650;
 }
@@ -101,18 +101,18 @@
   min-height: 50px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  background: #10251a;
+  background: #0b2344;
   color: #fff;
   font-size: 14px;
 }
 
 .admin-login-page .admin-login-form input::placeholder {
-  color: #829388;
+  color: #8293aa;
 }
 
 .admin-login-page .admin-login-form input:focus-visible {
-  border-color: #24d65a;
-  outline: 3px solid rgba(36, 214, 90, 0.12);
+  border-color: #2879e8;
+  outline: 3px solid rgba(40, 121, 232, 0.12);
   outline-offset: 1px;
 }
 
@@ -135,17 +135,17 @@
   right: 6px;
   width: 40px;
   height: 40px;
-  color: #a8b8ad;
+  color: #b5c2d2;
   transform: translateY(-50%);
 }
 
 .admin-login-page .admin-login-password-toggle:hover {
   background: rgba(255, 255, 255, 0.06);
-  color: #42e879;
+  color: #72b7ff;
 }
 
 .admin-login-page .admin-login-password-toggle:focus-visible {
-  outline: 2px solid #42e879;
+  outline: 2px solid #72b7ff;
   outline-offset: 1px;
 }
 
@@ -169,22 +169,22 @@
   gap: 9px;
   border: 0;
   border-radius: 13px;
-  background: #24d65a;
-  color: #071b12;
+  background: #2879e8;
+  color: #06162b;
   font-size: 13px;
   font-weight: 800;
-  box-shadow: 0 12px 30px rgba(36, 214, 90, 0.14);
+  box-shadow: 0 12px 30px rgba(40, 121, 232, 0.14);
   transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
 }
 
 .admin-login-page .admin-login-submit:hover:not(:disabled) {
-  background: #42e879;
-  box-shadow: 0 16px 34px rgba(36, 214, 90, 0.2);
+  background: #72b7ff;
+  box-shadow: 0 16px 34px rgba(40, 121, 232, 0.2);
   transform: translateY(-1px);
 }
 
 .admin-login-page .admin-login-submit:focus-visible {
-  outline: 3px solid rgba(66, 232, 121, 0.45);
+  outline: 3px solid rgba(114, 183, 255, 0.45);
   outline-offset: 3px;
 }
 
@@ -206,7 +206,7 @@
   display: block;
   width: fit-content;
   margin: 17px auto 0;
-  color: #a8b8ad;
+  color: #b5c2d2;
   font-size: 11px;
   font-weight: 600;
   text-align: center;
@@ -215,12 +215,12 @@
 }
 
 .admin-login-return:hover {
-  color: #42e879;
+  color: #72b7ff;
 }
 
 .admin-login-return:focus-visible {
   border-radius: 3px;
-  outline: 2px solid #42e879;
+  outline: 2px solid #72b7ff;
   outline-offset: 4px;
 }
 
@@ -229,12 +229,12 @@
   justify-content: center;
   gap: 7px;
   margin-top: 20px;
-  color: #75877b;
+  color: #7d8fa8;
   font-size: 10px;
 }
 
 .admin-login-footer-dot {
-  color: #42e879;
+  color: #72b7ff;
 }
 
 @keyframes admin-login-spin {
@@ -273,7 +273,7 @@
     align-items: center;
     gap: 10px;
     margin: 0 0 20px;
-    color: #42e879;
+    color: #72b7ff;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.15em;
@@ -282,7 +282,7 @@
   .admin-login-eyebrow span {
     width: 25px;
     height: 2px;
-    background: #24d65a;
+    background: #2879e8;
   }
 
   .admin-login-intro h1 {
@@ -295,14 +295,14 @@
   }
 
   .admin-login-intro h1 em {
-    color: #42e879;
+    color: #72b7ff;
     font-style: normal;
   }
 
   .admin-login-intro-copy {
     max-width: 440px;
     margin: 23px 0 30px;
-    color: #a8b8ad;
+    color: #b5c2d2;
     font-size: 15px;
     line-height: 1.75;
   }
@@ -324,10 +324,10 @@
     height: 38px;
     flex: 0 0 38px;
     place-items: center;
-    border: 1px solid rgba(66, 232, 121, 0.17);
+    border: 1px solid rgba(114, 183, 255, 0.17);
     border-radius: 12px;
-    background: rgba(36, 214, 90, 0.08);
-    color: #42e879;
+    background: rgba(40, 121, 232, 0.08);
+    color: #72b7ff;
   }
 
   .admin-login-feature-icon svg {
@@ -347,7 +347,7 @@
   }
 
   .admin-login-feature-list small {
-    color: #8fa195;
+    color: #8fa1ba;
     font-size: 11px;
   }
 

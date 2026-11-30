@@ -6,10 +6,10 @@ import {
   CreditCard, 
   Settings, 
   LogOut,
-  Landmark,
   X
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import BrandLogo from '@/components/BrandLogo';
 import { useToast } from '@/hooks/use-toast';
 import './AdminSidebar.css';
 
@@ -71,7 +71,7 @@ const AdminSidebar = ({ isOpen, onClose }: AdminSidebarProps) => {
       />
       <aside className="admin-sidebar-panel" aria-label="Admin navigation">
         <div className="admin-sidebar-brand">
-          <div className="admin-sidebar-brand-mark"><Landmark aria-hidden="true" /></div>
+          <div className="admin-sidebar-brand-mark"><BrandLogo variant="mark" /></div>
           <div className="admin-sidebar-brand-copy">
             <strong>West Bridge</strong>
             <span>Finance · Admin</span>

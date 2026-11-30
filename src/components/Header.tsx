@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, X, Shield, Landmark } from 'lucide-react';
+import { Menu, X, Shield } from 'lucide-react';
+import BrandLogo from '@/components/BrandLogo';
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
@@ -76,9 +77,7 @@ const Header = () => {
           <div className="flex items-center">
             <div className="flex items-center space-x-3 group cursor-pointer" onClick={() => handleSmoothScroll('#home')}>
               <div className="relative">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground group-hover:scale-110 transition-transform duration-200">
-                  <Landmark className="h-5 w-5" aria-hidden="true" />
-                </div>
+                <BrandLogo variant="mark" className="group-hover:scale-110 transition-transform duration-200" />
               </div>
               <span className="text-xl font-bold text-primary group-hover:text-primary/80 transition-colors">West Bridge Finance</span>
             </div>

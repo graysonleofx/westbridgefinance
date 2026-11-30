@@ -19,6 +19,7 @@
   font-weight: 700; 
 }
 .dashboard-sidebar-brand svg { width: 38px; height: 38px; flex: 0 0 auto; padding: 8px; border-radius: 9px; background: hsl(var(--accent)); color: hsl(var(--accent-foreground)); }
+.dashboard-sidebar-brand .brand-logo-mark { width: 46px; height: 34px; flex: 0 0 46px; padding: 0; border-radius: 0; background: transparent; }
 .dashboard-sidebar-caption { margin: 0 10px 10px; color: hsl(var(--muted-foreground)); font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .dashboard-sidebar-nav { display: grid; gap: 5px; }
 .dashboard-sidebar-link { min-height: 43px; display: flex; align-items: center; gap: 12px; padding: 0 11px; border: 0; border-radius: 8px; background: transparent; color: hsl(var(--muted-foreground)); text-align: left; font-size: 13px; font-weight: 500; cursor: pointer; transition: background 160ms ease, color 160ms ease; }
@@ -139,55 +140,58 @@
 
 /* Premium dark dashboard skin */
 .dashboard-shell {
-  background: #071b12;
+  background: #06162b;
   color: #fff;
-  --background: 149 54% 7%;
-  --foreground: 140 15% 98%;
-  --card: 145 33% 12%;
-  --card-foreground: 140 15% 98%;
-  --popover: 145 33% 12%;
-  --popover-foreground: 140 15% 98%;
-  --primary: 140 68% 51%;
-  --primary-foreground: 149 54% 7%;
-  --secondary: 145 25% 16%;
-  --secondary-foreground: 140 15% 98%;
-  --muted: 145 25% 16%;
-  --muted-foreground: 140 11% 68%;
-  --accent: 145 72% 69%;
-  --accent-foreground: 149 54% 7%;
-  --border: 140 13% 20%;
-  --input: 140 13% 20%;
-  --ring: 140 68% 51%;
-  --gradient-primary: linear-gradient(135deg, #24d65a 0%, #17783a 100%);
+  --background: 214 55% 8%;
+  --foreground: 210 30% 97%;
+  --card: 215 42% 14%;
+  --card-foreground: 210 30% 97%;
+  --popover: 215 42% 14%;
+  --popover-foreground: 210 30% 97%;
+  --primary: 214 80% 56%;
+  --primary-foreground: 214 55% 8%;
+  --secondary: 215 45% 21%;
+  --secondary-foreground: 210 30% 97%;
+  --muted: 215 45% 21%;
+  --muted-foreground: 214 22% 72%;
+  --accent: 211 100% 72%;
+  --accent-foreground: 214 55% 8%;
+  --border: 215 26% 25%;
+  --input: 215 26% 25%;
+  --ring: 214 80% 56%;
+  --gradient-primary: linear-gradient(135deg, #2879e8 0%, #12417b 100%);
 }
-.dashboard-topbar { border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(16,37,26,.96); }
-.dashboard-sidebar { border-right: 1px solid rgba(255,255,255,.08); background: #10251a; }
-.dashboard-sidebar-link { color: #a8b8ad; }
-.dashboard-sidebar-link:hover { background: #172d21; color: #fff; }
-.dashboard-sidebar-link.is-active { background: rgba(36,214,90,.12); color: #42e879; }
+.dashboard-topbar { border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(7,26,54,.96); }
+.dashboard-sidebar { border-right: 1px solid rgba(255,255,255,.08); background: #0b2344; }
+.dashboard-sidebar-link { color: #b5c2d2; }
+.dashboard-sidebar-link:hover { background: #102b50; color: #fff; }
+.dashboard-sidebar-link.is-active { background: rgba(40,121,232,.12); color: #72b7ff; }
 .dashboard-sidebar-brand { color: #fff; }
-.dashboard-sidebar-brand svg { background: #24d65a; color: #071b12; }
+.dashboard-sidebar-brand svg { background: #2879e8; color: #06162b; }
 .dashboard-summary-card,
 .dashboard-transaction-card,
 .dashboard-credit-offer,
 .dashboard-insight-card,
-.dashboard-action-button { border-color: rgba(255,255,255,.08); background: #172d21; box-shadow: 0 12px 32px rgba(0,0,0,.12); }
-.dashboard-summary-card-primary { background: linear-gradient(135deg, #24d65a, #14783a); }
+.dashboard-action-button { border-color: rgba(255,255,255,.08); background: #102b50; box-shadow: 0 12px 32px rgba(0,0,0,.12); }
+.dashboard-summary-card-primary { background: linear-gradient(135deg, #2879e8, #12417b); }
 .dashboard-section-heading h2 { color: #fff; }
 .dashboard-section-heading p,
 .dashboard-summary-label,
 .dashboard-summary-caption,
 .dashboard-insight-label,
 .dashboard-insight-caption,
-.dashboard-transaction-meta { color: #a8b8ad; }
+.dashboard-transaction-meta { color: #b5c2d2; }
+.dashboard-transaction-positive { color: #4ade80 !important; }
+.dashboard-transaction-negative { color: #f87171 !important; }
+.dashboard-transaction-type-badge { border-color: currentColor !important; background: rgba(255,255,255,.025); font-weight: 700; }
 .dashboard-summary-amount,
 .dashboard-insight-value,
 .dashboard-action-label,
 .dashboard-transaction-name { color: #fff; }
 .dashboard-action-icon,
-.dashboard-summary-icon { background: rgba(36,214,90,.11); color: #42e879; }
-.dashboard-filter-list { background: #10251a; }
-.dashboard-filter-button.is-active { background: #172d21; color: #42e879; }
+.dashboard-summary-icon { background: rgba(40,121,232,.11); color: #72b7ff; }
+.dashboard-filter-list { background: #0b2344; }
+.dashboard-filter-button.is-active { background: #102b50; color: #72b7ff; }
 .dashboard-transaction-row { border-bottom-color: rgba(255,255,255,.07); }
-.dashboard-mobile-bottom-nav { border-top-color: rgba(255,255,255,.08); background: rgba(16,37,26,.98); }
+.dashboard-mobile-bottom-nav { border-top-color: rgba(255,255,255,.08); background: rgba(7,26,54,.98); }
 .dashboard-mobile-backdrop { background: rgba(0,0,0,.58); }

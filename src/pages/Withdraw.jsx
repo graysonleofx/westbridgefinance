@@ -14,11 +14,14 @@ import PendingTransactionReceipt from '@/components/PenndingTransactionReceipt.j
 import { ArrowLeft, ArrowUpFromLine } from 'lucide-react';
 import SecurityPinField from '@/components/SecurityPinField';
 import supabase from '../lib/supabaseClient';
+import fetchAccountBalances from '@/lib/accountBalances';
+import { useToast } from '@/hooks/use-toast';
 import { sendTransactionSuccessEmail } from '@/services/emailService';
 import '@/components/BankPages.css';
 
 const Withdraw = () => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [showPinModal, setShowPinModal] = useState(false);
   const [showProgress, setShowProgress] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
@@ -268,12 +271,22 @@ const Withdraw = () => {
         return;
       }
 
-      const updatedBalance = {
+      const estimatedBalance = {
         ...balance,
-        [selectedAccount]: balance[selectedAccount] - amount
+        [selectedAccount]: Number(balance[selectedAccount] ?? 0) - amount
       };
 
-      setBalance(updatedBalance);
+      setBalance(estimatedBalance);
+      void fetchAccountBalances(authenticatedUser.id)
+        .then(setBalance)
+        .catch((balanceError) => {
+          console.error('Withdrawal succeeded, but the latest account balance could not be refreshed:', balanceError);
+          toast({
+            title: 'Withdrawal completed',
+            description: 'The transaction succeeded, but the latest balance could not be loaded. Refresh your dashboard to see the updated amount.',
+          });
+        });
+      transactionSubmissionInProgress.current = false;
 
       setReceiptData({
         accountName: formData.accountName,

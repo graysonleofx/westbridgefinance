@@ -5,13 +5,42 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
+import BrandLogo from '@/components/BrandLogo';
 import ProfileSection from '@/components/ProfileSection.jsx';
 import SupportSection from '@/components/SupportSection';
 import { useToast } from '@/hooks/use-toast';
-import { Home, CreditCard, ArrowDownToLine, ArrowUpFromLine, Send, User, HelpCircle, LogOut, Bell, Eye, EyeOff, Gift, Settings, Copy, Check, Menu, X, Wallet, ArrowLeftRight, Receipt, PiggyBank, CircleDollarSign, TrendingUp, ChevronRight, ArrowUpRight, ArrowDownRight, ShieldCheck, Landmark } from 'lucide-react';
+import { Home, CreditCard, ArrowDownToLine, ArrowUpFromLine, Send, User, HelpCircle, LogOut, Bell, Eye, EyeOff, Gift, Settings, Copy, Check, Menu, X, Wallet, ArrowLeftRight, Receipt, PiggyBank, CircleDollarSign, TrendingUp, ChevronRight, ArrowUpRight, ArrowDownRight, ShieldCheck } from 'lucide-react';
 import supabase from  '../lib/supabaseClient';
 import ChequeDepositForm from '@/components/ChequeDepositForm';
 import './Dashboard.css';
+
+const getTransactionPresentation = (transaction) => {
+  const type = String(transaction?.type ?? '').trim().toLowerCase();
+  const incomingTypes = ['credit', 'deposit', 'cheque_deposit'];
+  const outgoingTypes = ['debit', 'withdraw', 'withdrawal', 'transfer'];
+  const isIncoming = incomingTypes.includes(type);
+  const isOutgoing = outgoingTypes.includes(type);
+  const label = incomingTypes.includes(type)
+    ? 'Deposit'
+    : type === 'transfer'
+      ? 'Transfer'
+      : ['withdraw', 'withdrawal'].includes(type)
+        ? 'Withdrawal'
+        : type === 'debit'
+          ? 'Debit'
+          : 'Transaction';
+
+  return {
+    sign: isIncoming ? '+' : isOutgoing ? '-' : '',
+    colorClass: isIncoming
+      ? 'dashboard-transaction-positive'
+      : isOutgoing
+        ? 'dashboard-transaction-negative'
+        : '',
+    label,
+  };
+};
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -161,15 +190,28 @@ const Dashboard = () => {
       if (!session) return;
 
       const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) return;
+      if (authError || !user) {
+        console.error('Unable to verify the session while loading transaction history:', authError);
+        toast({
+          title: 'Transaction history unavailable',
+          description: 'Sign in again to load your latest account activity.',
+          variant: 'destructive',
+        });
+        return;
+      }
       const { data, error } = await supabase
         .from('transactions') // your table name
         .select('*')
         .eq('user_id', user.id)
-        .order('date', { ascending: false });
+        .order('created_at', { ascending: false });
 
       if (error) {
         console.error('Error fetching transactions:', error.message);
+        toast({
+          title: 'Transaction history unavailable',
+          description: 'We could not load your latest account activity. Please refresh the dashboard.',
+          variant: 'destructive',
+        });
         return;
       }
 
@@ -177,7 +219,12 @@ const Dashboard = () => {
         setTransactions(data);
       }
     } catch (err) {
-      console.error('Fetch transactions error:', err.message);
+      console.error('Fetch transactions error:', err);
+      toast({
+        title: 'Transaction history unavailable',
+        description: 'We could not load your latest account activity. Please refresh the dashboard.',
+        variant: 'destructive',
+      });
     }
     };
 
@@ -503,7 +550,7 @@ const Dashboard = () => {
         <div className="dashboard-layout">
           {/* Desktop Sidebar */}
         <aside className="dashboard-sidebar hidden md:flex" aria-label="Dashboard sidebar">
-          <div className="dashboard-sidebar-brand"><Landmark aria-hidden="true" /><span>West Bridge Finance</span></div>
+          <div className="dashboard-sidebar-brand"><BrandLogo variant="mark" /><span>West Bridge Finance</span></div>
           <p className="dashboard-sidebar-caption">Banking</p>
           <nav className="dashboard-sidebar-nav" aria-label="Dashboard navigation">{renderSidebarItems()}</nav>
           <div className="dashboard-sidebar-bottom">
@@ -515,7 +562,7 @@ const Dashboard = () => {
         {mobileSidebarOpen && <>
           <button type="button" className="dashboard-mobile-backdrop md:hidden" aria-label="Close dashboard menu" onClick={() => setMobileSidebarOpen(false)} />
           <aside className="dashboard-sidebar dashboard-mobile-sidebar md:hidden" aria-label="Dashboard menu">
-            <div className="dashboard-sidebar-brand"><Landmark aria-hidden="true" /><span>West Bridge Finance</span></div>
+            <div className="dashboard-sidebar-brand"><BrandLogo variant="mark" /><span>West Bridge Finance</span></div>
             <p className="dashboard-sidebar-caption">Banking</p>
             <nav className="dashboard-sidebar-nav" aria-label="Mobile dashboard navigation">{renderSidebarItems()}</nav>
             <div className="dashboard-sidebar-bottom">
@@ -719,17 +766,12 @@ const Dashboard = () => {
                       </TableHeader>
                       <TableBody>
                         {transactions.slice(0, 5).map(transaction => {
-                          // normalize type for reliable matching
-                          const type = (transaction.type || '').toLowerCase();
-                          const positiveTypes = ['credit', 'deposit', 'cheque_deposit'];
-                          const negativeTypes = ['debit', 'withdraw', 'withdrawal', 'transfer'];
-                          const sign = positiveTypes.includes(type) ? '+' : (negativeTypes.includes(type) ? '-' : (transaction.amount > 0 ? '+' : '-'));
-                          const colorClass = sign === '+' ? 'text-banking-blue' : 'text-banking-orange';
+                          const presentation = getTransactionPresentation(transaction);
                           return (
                             <TableRow key={transaction.id}>
-                              <TableCell className="text-xs md:text-sm">{transaction.note}</TableCell>
-                              <TableCell className={`text-xs md:text-sm ${colorClass}`}>
-                              {sign}${Math.abs(transaction.amount).toLocaleString()}
+                              <TableCell className={`text-xs md:text-sm ${presentation.colorClass}`}>{transaction.note || transaction.account_name || presentation.label}</TableCell>
+                              <TableCell className={`text-xs md:text-sm font-semibold ${presentation.colorClass}`}>
+                              {presentation.sign}${Math.abs(Number(transaction.amount) || 0).toLocaleString()}
                               </TableCell>
                               <TableCell className="text-xs md:text-sm hidden md:table-cell">{transaction.date}</TableCell>
                               <TableCell>
@@ -777,11 +819,7 @@ const Dashboard = () => {
                 </TableHeader>
                 <TableBody>
                   {transactions.map(transaction => {
-                    const type = (transaction.type || '').toLowerCase();
-                    const positiveTypes = ['credit', 'deposit', 'cheque_deposit'];
-                    const negativeTypes = ['debit', 'withdraw', 'withdrawal', 'transfer'];
-                    const sign = positiveTypes.includes(type) ? '+' : (negativeTypes.includes(type) ? '-' : (transaction.amount > 0 ? '+' : '-'));
-                    const colorClass = sign === '+' ? 'text-banking-blue' : 'text-banking-orange';
+                    const presentation = getTransactionPresentation(transaction);
                     return (
                       <TableRow key={transaction.id}>
                         <TableCell className="">
@@ -791,14 +829,14 @@ const Dashboard = () => {
                             day: 'numeric',
                           }) : ''}
                         </TableCell>
-                        <TableCell className="text-xs md:text-sm">{transaction.note}</TableCell>
+                        <TableCell className={`text-xs md:text-sm ${presentation.colorClass}`}>{transaction.note || transaction.account_name || presentation.label}</TableCell>
                         <TableCell className="text-xs md:text-sm hidden md:table-cell">
-                          <Badge variant={transaction.type === 'credit' ? 'default' : 'secondary'} className="text-xs">
-                          {transaction.type === 'credit' ? 'Credit' : 'Debit'}
+                          <Badge variant="outline" className={`dashboard-transaction-type-badge text-xs ${presentation.colorClass}`}>
+                          {presentation.label}
                           </Badge>
                         </TableCell>
-                        <TableCell className={`text-xs md:text-sm ${colorClass}`}>
-                          {sign}${Math.abs(transaction.amount).toLocaleString()}
+                        <TableCell className={`text-xs md:text-sm font-semibold ${presentation.colorClass}`}>
+                          {presentation.sign}${Math.abs(Number(transaction.amount) || 0).toLocaleString()}
                         </TableCell>
                         <TableCell>
                           <Badge variant={transaction.status === 'completed' || transaction.status === 'approved' ? 'default' : transaction.status === 'rejected' ? 'destructive' : 'secondary'} className={transaction.status === 'completed' || transaction.status === 'approved' ? 'text-white' : transaction.status === 'rejected' ? '' : 'text-yellow-600'}>

@@ -241,7 +241,7 @@ const OpenAccount = () => {
 
   return (
     <div className="alturas-page alturas-auth-page">
-      {/* <BankPageHeader page="signup" /> */}
+      <BankPageHeader page="signup" />
       <main className="alturas-page-content alturas-auth-layout">
           <Card className="alturas-auth-panel">
             <CardHeader className="text-center">

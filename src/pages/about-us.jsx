@@ -1,4 +1,5 @@
 import Header from '../components/Header';
+import './AboutUs.css';
 import CTO from '../assets/CTO.jpg';
 import MarketingHead from '../assets/HOM.jpg';
 import SupportManager from '../assets/CS.jpg';
@@ -54,7 +55,7 @@ const team = [
 
 const AboutUs = () => {
   return (
-    <div className="min-h-screen items-center bg-gradient-hero from-white to-slate-50">
+    <div className="premium-info-page min-h-screen items-center bg-gradient-hero from-white to-slate-50">
       <Header />
 
       <main className="px-4 sm:px-6 lg:px-8 py-12">
@@ -210,7 +211,7 @@ const AboutUs = () => {
                     <div>
                       <div className="text-sm font-medium text-slate-900">Visual System</div>
                       <div className="mt-1 text-sm text-muted-foreground">
-                        Applied a slate navy and emerald palette with consistent typography and component styling.
+                        Applied a navy, cobalt, and silver palette with consistent typography and component styling.
                       </div>
                     </div>
                   </li>

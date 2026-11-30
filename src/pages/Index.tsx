@@ -14,6 +14,7 @@ import {
   WalletCards,
   X,
 } from 'lucide-react';
+import BrandLogo from '@/components/BrandLogo';
 import './Index.css';
 
 const services = [
@@ -34,8 +35,7 @@ const faqs = [
 function Brand() {
   return (
     <Link to="/" className="premium-brand" aria-label="West Bridge Finance home">
-      <span className="premium-brand-mark"><Landmark size={19} /></span>
-      <span>West Bridge <strong>Finance</strong></span>
+      <BrandLogo variant="wordmark" />
     </Link>
   );
 }

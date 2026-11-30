@@ -17,32 +17,32 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 210 60% 96%;
-    --foreground: 217.8 54% 19.6%;
+    --background: 214 55% 8%;
+    --foreground: 210 30% 97%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 217.8 54% 19.6%;
+    --card: 215 42% 14%;
+    --card-foreground: 210 30% 97%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 217.8 54% 19.6%;
+    --popover: 215 42% 14%;
+    --popover-foreground: 210 30% 97%;
 
     --primary: 212 79% 42%;
     --primary-foreground: 0 0% 98%;
 
-    --secondary: 210 60% 96%;
-    --secondary-foreground: 217.8 54% 19.6%;
+    --secondary: 215 45% 21%;
+    --secondary-foreground: 210 30% 97%;
 
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 215 45% 21%;
+    --muted-foreground: 214 22% 72%;
 
-    --accent: 211 67% 47%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 211 100% 72%;
+    --accent-foreground: 214 55% 8%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 214 32% 92%;
-    --input: 214 32% 88%;
+    --border: 215 26% 25%;
+    --input: 215 26% 25%;
     --ring: 212 79% 42%;
 
     /* Banking specific colors */
@@ -50,8 +50,8 @@ All colors MUST be HSL.
     --banking-blue-light: 211 67% 47%;
     --banking-orange: 211 67% 47%;
     --banking-orange-light: 210 62% 58%;
-    --banking-gray: 210 60% 96%;
-    --banking-gray-dark: 215 16% 47%;
+    --banking-gray: 215 42% 14%;
+    --banking-gray-dark: 214 22% 72%;
 
     /* Gradients */
     --gradient-primary: linear-gradient(135deg, hsl(217 72% 18%), hsl(212 79% 42%));
@@ -65,19 +65,19 @@ All colors MUST be HSL.
 
     --radius: 0.75rem;
 
-    --sidebar-background: 0 0% 100%;
+    --sidebar-background: 215 42% 14%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-foreground: 210 30% 97%;
 
     --sidebar-primary: 212 79% 42%;
 
     --sidebar-primary-foreground: 0 0% 98%;
 
-    --sidebar-accent: 210 60% 96%;
+    --sidebar-accent: 215 45% 21%;
 
-    --sidebar-accent-foreground: 217.8 54% 19.6%;
+    --sidebar-accent-foreground: 210 30% 97%;
 
-    --sidebar-border: 214 32% 92%;
+    --sidebar-border: 215 26% 25%;
 
     --sidebar-ring: 212 79% 42%;
   }
@@ -158,12 +158,12 @@ All colors MUST be HSL.
   }
 }
 
-/* Premium fintech shared palette */
+/* Shared West Bridge navy and cobalt palette */
 :root {
-  --premium-forest: #071b12;
-  --premium-secondary: #10251a;
-  --premium-card: #172d21;
-  --premium-green: #24d65a;
-  --premium-green-light: #42e879;
-  --premium-muted: #a8b8ad;
+  --premium-forest: #06162b;
+  --premium-secondary: #0b2344;
+  --premium-card: #102b50;
+  --premium-green: #2879e8;
+  --premium-green-light: #72b7ff;
+  --premium-muted: #b5c2d2;
 }
