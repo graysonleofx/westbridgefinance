@@ -78,8 +78,8 @@ const ContactUs = () => {
   };
 
   const contactDetails = {
-    phone: '+1 (000) 000-0000',
-    email: 'customerservice@alturasfinance.com',
+    // phone: '+1 (000) 000-0000',
+    email: 'support@westbridge-finance.com',
     address: '123 Finance Drive, Suite 400, Melbourne VIC 3000, Australia',
     hours: [
       { days: 'Mon - Fri', times: '9:00 AM - 6:00 PM' },
@@ -204,7 +204,7 @@ const ContactUs = () => {
           </div>
 
           {/* Info + Map panel */}
-          <aside className="space-y-5">
+          <aside className="space-y-8">
             <div className="alturas-contact-info">
               <h3 className="text-2xl font-semibold text-primary mb-2">Our Location & Contact</h3>
               <p className="text-sm text-gray-600 mb-4">Reach out directly or visit our main branch during business hours.</p>

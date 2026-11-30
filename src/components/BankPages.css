@@ -88,6 +88,28 @@
 .alturas-contact-map iframe { display: block; max-width: 100%; border: 0; }
 .alturas-success-panel { padding-top: 8px; }
 
+.alturas-contact-page .alturas-contact-title,
+.alturas-contact-page .alturas-contact-info h3,
+.alturas-contact-page .alturas-contact-panel label { color: #fff; }
+.alturas-contact-page .alturas-contact-info .text-gray-800 { color: #e5edf8; }
+.alturas-contact-page .alturas-contact-info .text-gray-600,
+.alturas-contact-page .alturas-contact-info .text-gray-500 { color: #b5c2d2; }
+.alturas-contact-page .alturas-contact-info a { color: #b9d7f6; }
+.alturas-contact-page .alturas-contact-info a:hover { color: #72b7ff; }
+.alturas-contact-page .alturas-contact-panel input,
+.alturas-contact-page .alturas-contact-panel textarea {
+  border-color: rgba(255,255,255,.12);
+  background: #0b2344;
+  color: #fff;
+}
+.alturas-contact-page .alturas-contact-panel input::placeholder,
+.alturas-contact-page .alturas-contact-panel textarea::placeholder { color: #91a2ba; }
+.alturas-contact-page .alturas-contact-panel input:focus-visible,
+.alturas-contact-page .alturas-contact-panel textarea:focus-visible {
+  border-color: #2879e8;
+  outline: 3px solid rgba(40,121,232,.2);
+}
+
 @media (max-width: 1000px) {
   .bank-page-desktop-nav { gap: 11px; }
   .bank-page-desktop-nav a { font-size: 12px; }

@@ -1,29 +1,20 @@
-import React from 'react';
+import BrandLogo from '@/components/BrandLogo';
+import './LoadingScreen.css';
 
 const LoadingScreen = () => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">
-      <div className="flex flex-col items-center space-y-4">
-        {/* Animated Logo */}
-        <div className="relative">
-          <div className="w-16 h-16 bg-gradient-primary rounded-lg flex items-center justify-center animate-pulse">
-            <div className="w-8 h-8 bg-white rounded opacity-90"></div>
-          </div>
-          {/* Spinning ring */}
-          <div className="absolute inset-0 w-16 h-16 border-2 border-transparent border-t-primary rounded-lg animate-spin"></div>
+    <div className="brand-loading-screen" role="status" aria-live="polite">
+      <div className="brand-loading-content">
+        <div className="brand-loading-mark">
+          <span className="brand-loading-ring" aria-hidden="true" />
+          <BrandLogo variant="mark" className="brand-loading-logo" />
         </div>
-        
-        {/* Loading text */}
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-foreground">West Bridge Finance</h3>
-          <p className="text-sm text-muted-foreground animate-pulse">Loading the portfolio demo...</p>
+        <div className="brand-loading-copy">
+          <p className="brand-loading-name">West Bridge <span>Finance</span></p>
+          <p className="brand-loading-message">Preparing your secure banking experience</p>
         </div>
-        
-        {/* Progress dots */}
-        <div className="flex space-x-1">
-          <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
-          <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-          <div className="w-2 h-2 bg-primary rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+        <div className="brand-loading-track" aria-hidden="true">
+          <span />
         </div>
       </div>
     </div>
