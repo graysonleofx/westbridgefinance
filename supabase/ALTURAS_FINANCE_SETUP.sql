@@ -873,6 +873,7 @@ revoke all on table public.deposits from public, anon, authenticated;
 revoke all on table public.transactions from public, anon, authenticated;
 
 grant select on table public.accounts to authenticated;
+grant select, insert on table public.accounts to service_role;
 grant insert (
   id, full_name, email, phone, date_of_birth, national_id, account_number,
   referral_code, checking_account_balance, savings_account_balance, balance

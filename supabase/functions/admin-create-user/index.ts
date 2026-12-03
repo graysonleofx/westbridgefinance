@@ -48,13 +48,20 @@ Deno.serve(async (request) => {
 
   const fullName = typeof payload.full_name === 'string' ? payload.full_name.trim() : '';
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
+  const phone = typeof payload.phone === 'string' ? payload.phone.trim() : '';
+  const dateOfBirth = typeof payload.date_of_birth === 'string' ? payload.date_of_birth : '';
   const password = typeof payload.password === 'string' ? payload.password : '';
   const checking = Number(payload.checking_account_balance ?? 0);
   const savings = Number(payload.savings_account_balance ?? 0);
   const accountNumber = typeof payload.account_number === 'string' ? payload.account_number.trim() : '';
+  const parsedDateOfBirth = new Date(`${dateOfBirth}T00:00:00.000Z`);
+  const isValidDateOfBirth = /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)
+    && !Number.isNaN(parsedDateOfBirth.getTime())
+    && parsedDateOfBirth.toISOString().slice(0, 10) === dateOfBirth
+    && dateOfBirth <= new Date().toISOString().slice(0, 10);
 
-  if (!fullName || !email || password.length < 8 || !accountNumber) {
-    return jsonResponse({ error: 'Name, email, an 8-character password, and account number are required.' }, 400);
+  if (!fullName || !email || !phone || !isValidDateOfBirth || password.length < 8 || !accountNumber) {
+    return jsonResponse({ error: 'Name, email, phone, a valid date of birth, an 8-character password, and account number are required.' }, 400);
   }
   if (!Number.isFinite(checking) || checking < 0 || !Number.isFinite(savings) || savings < 0) {
     return jsonResponse({ error: 'Balances must be valid non-negative amounts.' }, 400);
@@ -99,6 +106,8 @@ Deno.serve(async (request) => {
     id: targetUser.id,
     full_name: fullName,
     email,
+    phone,
+    date_of_birth: dateOfBirth,
     account_number: accountNumber,
     checking_account_balance: checking,
     savings_account_balance: savings,
