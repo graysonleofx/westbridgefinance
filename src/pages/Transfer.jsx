@@ -32,6 +32,7 @@ const Transfer = () => {
   const [accountStatusError, setAccountStatusError] = useState('');
   const [showPendingReceipt, setShowPendingReceipt] = useState(false);
   const [pendingTxId, setPendingTxId] = useState(null);
+  const [pendingTxDate, setPendingTxDate] = useState(null);
   const [receiptData, setReceiptData] = useState(null);
   const [showInsufficientFunds, setShowInsufficientFunds] = useState(false);
   const [formData, setFormData] = useState({
@@ -104,7 +105,7 @@ const Transfer = () => {
 
   const canTransfer = !accountStatusLoading
     && !accountStatusError
-    && userAccount?.status === 'active';
+    && ['active', 'pending'].includes(userAccount?.status);
 
   const handleRefreshAccountStatus = async () => {
     setAccountStatusLoading(true);
@@ -140,7 +141,7 @@ const Transfer = () => {
       });
       return;
     }
-    if (currentAccount.status !== 'active') return;
+    if (!['active', 'pending'].includes(currentAccount.status)) return;
 
     if (!selectedAccount) return;
     const amount = Number(formData.amount);
@@ -259,7 +260,7 @@ const Transfer = () => {
         });
         return;
       }
-      if (currentAccount.status !== 'active') {
+      if (!['active', 'pending'].includes(currentAccount.status)) {
         setTransferPin('');
         setShowPinModal(false);
         return;
@@ -333,10 +334,10 @@ const Transfer = () => {
       void fetchAccountBalances(authenticatedUser.id)
         .then(setBalance)
         .catch((balanceError) => {
-          console.error('Transfer succeeded, but the latest account balance could not be refreshed:', balanceError);
+          console.error('Transfer submitted, but the latest account balance could not be refreshed:', balanceError);
           toast({
-            title: 'Transfer completed',
-            description: 'The transaction succeeded, but the latest balance could not be loaded. Refresh your dashboard to see the updated amount.',
+            title: transaction.status === 'pending' ? 'Transfer pending' : 'Transfer completed',
+            description: 'The latest balance could not be loaded. Refresh your dashboard to see the updated amount.',
           });
         });
       transactionSubmissionInProgress.current = false;
@@ -364,6 +365,14 @@ const Transfer = () => {
       });
 
       setSelectedAccount('');
+
+      if (transaction.status === 'pending') {
+        setPendingTxId(transaction.reference || transaction.id);
+        setPendingTxDate(transaction.created_at);
+        setShowPendingReceipt(true);
+        setShowPinModal(false);
+        return;
+      }
 
       proceedToProgress();
       if (transaction?.status === 'completed') {
@@ -436,6 +445,7 @@ const Transfer = () => {
             type="transfer" 
             formData={receiptData} 
             transactionId={pendingTxId}
+            transactionDate={pendingTxDate}
             onClose={() => {
               setShowPendingReceipt(false);
               navigate('/dashboard');
@@ -475,7 +485,7 @@ const Transfer = () => {
                   <div>
                     <p className="font-semibold text-foreground">Transfer pending review</p>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      Your account is under review. Transfers are unavailable until the review is complete. No transfer has been submitted.
+                      Your account is under review. You can submit a transfer request after confirming your transfer PIN. The amount will be held until the request is approved or declined.
                     </p>
                     <Button type="button" variant="outline" size="sm" className="mt-3" onClick={handleRefreshAccountStatus} disabled={accountStatusLoading}>
                       <RefreshCw className={`mr-2 h-4 w-4${accountStatusLoading ? ' animate-spin' : ''}`} aria-hidden="true" />

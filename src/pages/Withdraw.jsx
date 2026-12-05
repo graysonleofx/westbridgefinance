@@ -31,6 +31,7 @@ const Withdraw = () => {
   const [userAccount, setUserAccount] = useState(null);
   const [showPendingReceipt, setShowPendingReceipt] = useState(false);
   const [pendingTxId, setPendingTxId] = useState(null);
+  const [pendingTxDate, setPendingTxDate] = useState(null);
   const [receiptData, setReceiptData] = useState(null);
   const [showLockedModal, setShowLockedModal] = useState(false);
   const [formData, setFormData] = useState({
@@ -237,9 +238,7 @@ const Withdraw = () => {
 
       const amount = parseFloat(formData.amount);
 
-      // If the account is blocked or pending by an admin, do not write
-      // a pending transaction or shift balances. Show a locked-account support dialog instead.
-      if (userAccount?.status === 'blocked' || userAccount?.status === 'pending') {
+      if (userAccount?.status === 'blocked') {
         setTransferPin('');
         setShowPinModal(false);
         setShowProgress(false);
@@ -280,10 +279,10 @@ const Withdraw = () => {
       void fetchAccountBalances(authenticatedUser.id)
         .then(setBalance)
         .catch((balanceError) => {
-          console.error('Withdrawal succeeded, but the latest account balance could not be refreshed:', balanceError);
+          console.error('Withdrawal submitted, but the latest account balance could not be refreshed:', balanceError);
           toast({
-            title: 'Withdrawal completed',
-            description: 'The transaction succeeded, but the latest balance could not be loaded. Refresh your dashboard to see the updated amount.',
+            title: transaction.status === 'pending' ? 'Withdrawal pending' : 'Withdrawal completed',
+            description: 'The latest balance could not be loaded. Refresh your dashboard to see the updated amount.',
           });
         });
       transactionSubmissionInProgress.current = false;
@@ -310,6 +309,14 @@ const Withdraw = () => {
         fromAccount: ''
       });
       setSelectedAccount('');
+
+      if (transaction.status === 'pending') {
+        setPendingTxId(transaction.reference || transaction.id);
+        setPendingTxDate(transaction.created_at);
+        setShowPendingReceipt(true);
+        setShowPinModal(false);
+        return;
+      }
 
       proceedToProgress();
       if (transaction?.status === 'completed') {
@@ -386,6 +393,7 @@ const Withdraw = () => {
             type="withdrawal" 
             formData={receiptData} 
             transactionId={pendingTxId}
+            transactionDate={pendingTxDate}
             onClose={() => {
               setShowPendingReceipt(false);
               navigate('/dashboard');
@@ -400,6 +408,14 @@ const Withdraw = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
+            {userAccount?.status === 'pending' && (
+              <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+                <p className="font-semibold text-foreground">Withdrawal requests require review</p>
+                <p className="mt-1 text-muted-foreground">
+                  After you confirm your transfer PIN, your request will remain pending until an administrator reviews it. The amount will be held and released if declined.
+                </p>
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 gap-4">
                 <div>

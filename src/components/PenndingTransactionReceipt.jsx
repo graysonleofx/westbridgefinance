@@ -2,30 +2,22 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
-import { Clock, Download, Share, Copy, X, Check } from 'lucide-react';
+import { Clock, Download, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 
-const PendingTransactionReceipt = ({ type = 'transfer', formData = {}, onClose, onCancel, onRetry }) => {
+const PendingTransactionReceipt = ({ type = 'transfer', formData = {}, transactionId, transactionDate, onClose }) => {
   const [copied, setCopied] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
 
-  const transactionId = `${type.toUpperCase()}${Date.now().toString().slice(-8)}`;
-  const timestamp = new Date().toLocaleString();
-
-  // Ensure amount always parses correctly
+  const timestamp = transactionDate ? new Date(transactionDate).toLocaleString() : new Date().toLocaleString();
   const amount = Number(formData.amount) || 0;
-
-  // Example fee rule (same as original)
-  const fee = amount > 100000 ? 500 : 0;
-  const totalAmount = amount + fee;
 
   const handleCopy = async () => {
     const receiptText = `
-West Bridge Finance Demo - Simulated Transaction Receipt (Pending)
-Transaction ID: ${transactionId}
+West Bridge Finance - Transaction Receipt
+Transaction ID: ${transactionId || '-'}
 Type: ${type === 'transfer' ? 'Money Transfer' : 'Withdrawal'}
 Date: ${timestamp}
-Amount: $${amount.toLocaleString()}
+Amount: $${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
 Recipient: ${formData.accountName || '-'}
 Account: ${formData.accountNumber || '-'}
 Bank: ${formData.bankName || '-'}
@@ -37,18 +29,8 @@ Note: ${formData.note || '-'}
       await navigator.clipboard.writeText(receiptText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (e) {
-      // ignore clipboard errors for now
-    }
-  };
-
-  const handleCancel = async () => {
-    if (!onCancel) return;
-    setCancelling(true);
-    try {
-      await onCancel({ transactionId, formData });
-    } finally {
-      setCancelling(false);
+    } catch (error) {
+      console.error('Unable to copy transaction receipt:', error);
     }
   };
 
@@ -61,10 +43,10 @@ Note: ${formData.note || '-'}
           </div>
         </div>
         <CardTitle className="text-lg text-yellow-700">
-          {type === 'transfer' ? 'Transfer' : 'Withdrawal'} Pending
+          {type === 'transfer' ? 'Transfer request pending' : 'Withdrawal request pending'}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Your transaction is being processed. It may take a few minutes to complete.
+          Your request has been securely submitted for review. The requested amount is held from your available balance while it is reviewed and will be released if declined.
         </p>
       </CardHeader>
 
@@ -72,7 +54,7 @@ Note: ${formData.note || '-'}
         <div className="bg-muted/30 p-4 rounded-lg space-y-3">
           <div className="flex justify-between">
             <span className="text-sm text-muted-foreground">Transaction ID</span>
-            <span className="text-sm font-mono font-medium">{transactionId}</span>
+            <span className="text-sm font-mono font-medium">{transactionId || '—'}</span>
           </div>
 
           <div className="flex justify-between">
@@ -109,6 +91,13 @@ Note: ${formData.note || '-'}
               <span className="text-sm">{formData.bankName || '-'}</span>
             </div>
 
+            {formData.fromAccount && (
+              <div className="flex justify-between">
+                <span className="text-sm text-muted-foreground">From account</span>
+                <span className="text-sm capitalize">{formData.fromAccount}</span>
+              </div>
+            )}
+
             {formData.note && (
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Note</span>
@@ -126,18 +115,11 @@ Note: ${formData.note || '-'}
             <span className="text-sm">${amount.toLocaleString()}</span>
           </div>
 
-          {fee > 0 && (
-            <div className="flex justify-between">
-              <span className="text-sm text-muted-foreground">Transaction Fee</span>
-              <span className="text-sm">${fee.toLocaleString()}</span>
-            </div>
-          )}
-
           <Separator />
 
           <div className="flex justify-between font-medium">
-            <span>Total Amount</span>
-            <span className="text-lg">${totalAmount.toLocaleString()}</span>
+            <span>Amount on hold</span>
+            <span className="text-lg">${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
         </div>
 
@@ -148,7 +130,7 @@ Note: ${formData.note || '-'}
           </Button>
 
           <Button variant="outline" size="sm" className="flex items-center gap-1" onClick={() => {
-            const blob = new Blob([`Transaction Receipt\n\nTransaction ID: ${transactionId}\nType: ${type === 'transfer' ? 'Money Transfer' : 'Withdrawal'}\nDate: ${timestamp}\nAmount: $${amount.toLocaleString()}\nRecipient: ${formData.accountName || '-'}\nAccount: ${formData.accountNumber || '-'}\nBank: ${formData.bankName || '-'}\nStatus: Pending\nNote: ${formData.note || '-'}`], { type: 'text/plain' });
+            const blob = new Blob([`Transaction Receipt\n\nTransaction ID: ${transactionId || '-'}\nType: ${type === 'transfer' ? 'Money Transfer' : 'Withdrawal'}\nDate: ${timestamp}\nAmount: $${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\nRecipient: ${formData.accountName || '-'}\nAccount: ${formData.accountNumber || '-'}\nBank: ${formData.bankName || '-'}\nStatus: Pending\nNote: ${formData.note || '-'}`], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
@@ -158,31 +140,12 @@ Note: ${formData.note || '-'}
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
           }}>
-            <Share className="h-3 w-3" />
-            Share
+            <Download className="h-3 w-3" />
+            Download
           </Button>
         </div>
 
-        <div className="flex gap-2">
-          <Button onClick={() => window.open('mailto:support@federaledgefinance.com')} className="flex-1" variant="ghost">
-            Report issue
-          </Button>
-
-          <Button
-            onClick={handleCancel}
-            disabled={!onCancel || cancelling}
-            className="flex-1"
-            variant="destructive"
-          >
-            {cancelling ? 'Cancelling...' : 'Cancel Transaction'}
-          </Button>
-        </div>
-
-        {onRetry && (
-          <Button onClick={() => onRetry({ transactionId, formData })} className="w-full">
-            Retry
-          </Button>
-        )}
+        <Button onClick={onClose} className="w-full">Return to dashboard</Button>
       </CardContent>
     </Card>
   );

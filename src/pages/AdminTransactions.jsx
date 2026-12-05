@@ -46,7 +46,9 @@ import { set } from 'date-fns';
       type: '',
       amount: '',
       note: '',
-      email: ''
+      email: '',
+      reference: '',
+      from_account: ''
     });
 
     const [users, setUsers] = useState([]);
@@ -120,6 +122,8 @@ import { set } from 'date-fns';
           amount: Number(r.amount) || 0,
           note: r.note || "",
           status: r.status || "completed",
+          reference: r.reference || '',
+          from_account: r.from_account || '',
           timestamp: r.created_at
         }));
 
@@ -348,6 +352,7 @@ import { set } from 'date-fns';
             amount: txn.amount,
             note: txn.note,
             status: txn.status,
+            reference: txn.reference,
             date: txn.timestamp ? new Date(txn.timestamp).toISOString().split('T')[0] : '' // format as YYYY-MM-DD
           };
         }
@@ -429,8 +434,11 @@ import { set } from 'date-fns';
           amount: Number(data.amount),
           note: data.note || '',
           status: data.status,
+          reference: data.reference || '',
+          from_account: data.from_account || '',
           timestamp: data.created_at
         };
+
         setTransactions(prev => prev.map(transaction =>
           transaction.id === String(transactionId) ? updatedTransaction : transaction
         ));
@@ -447,6 +455,8 @@ import { set } from 'date-fns';
       }
     };
 
+    const isPendingRequest = String(formData.reference || '').startsWith('PENDING-TRANSFER-')
+      || String(formData.reference || '').startsWith('PENDING-WITHDRAWAL-');
 
 
     return (
@@ -695,12 +705,16 @@ import { set } from 'date-fns';
             <DialogContent className="admin-workspace-dialog">
               <DialogHeader>
                 <DialogTitle>Edit Transaction</DialogTitle>
-                <DialogDescription>Modify transaction details</DialogDescription>
+                <DialogDescription>
+                  {isPendingRequest
+                    ? 'Review this request. Completing it approves the request; marking it failed declines it and releases the held funds.'
+                    : 'Modify transaction details'}
+                </DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="transaction-type-edit">Transaction Type</Label>
-                  <Select value={formData.type} onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}>
+                  <Select value={formData.type} disabled={isPendingRequest} onValueChange={(value) => setFormData(prev => ({ ...prev, type: value }))}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select type" />
                     </SelectTrigger>
@@ -713,7 +727,7 @@ import { set } from 'date-fns';
                 </div>
                 <div>
                   <Label htmlFor="user-select-edit">Select User</Label>
-                  <Select onValueChange={handleUserSelect} value={String(formData.userId || '')}>
+                  <Select onValueChange={handleUserSelect} value={String(formData.userId || '')} disabled={isPendingRequest}>
                     <SelectTrigger>
                       <SelectValue placeholder="Choose a user" />
                     </SelectTrigger>
@@ -738,6 +752,7 @@ import { set } from 'date-fns';
                     value={formData.amount}
                     onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
                     placeholder="0.00"
+                    disabled={isPendingRequest}
                   />
                 </div>
                 <div>
@@ -766,9 +781,9 @@ import { set } from 'date-fns';
                       <SelectValue placeholder="Select status" />
                     </SelectTrigger>
                     <SelectContent className="admin-workspace-popover">
-                      <SelectItem value="completed">Completed</SelectItem>
                       <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="failed">Failed</SelectItem>
+                      <SelectItem value="completed">{isPendingRequest ? 'Approve (Complete)' : 'Completed'}</SelectItem>
+                      <SelectItem value="failed">{isPendingRequest ? 'Decline (Release funds)' : 'Failed'}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

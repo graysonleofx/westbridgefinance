@@ -775,8 +775,8 @@ const Dashboard = () => {
                               </TableCell>
                               <TableCell className="text-xs md:text-sm hidden md:table-cell">{transaction.date}</TableCell>
                               <TableCell>
-                                <Badge variant={transaction.status === 'completed' || transaction.status === 'approved' ? 'default' : transaction.status === 'rejected' ? 'destructive' : 'secondary'} className={transaction.status === 'completed' || transaction.status === 'approved' ? 'text-white' : transaction.status === 'rejected' ? '' : 'text-yellow-600'}>
-                                  {transaction.status === 'completed' ? 'Completed' : transaction.status === 'approved' ? 'Approved' : transaction.status === 'rejected' ? 'Rejected' : 'Pending'}
+                                <Badge variant={transaction.status === 'completed' || transaction.status === 'approved' ? 'default' : transaction.status === 'rejected' || transaction.status === 'failed' ? 'destructive' : 'secondary'} className={transaction.status === 'completed' || transaction.status === 'approved' ? 'text-white' : transaction.status === 'rejected' || transaction.status === 'failed' ? '' : 'text-yellow-600'}>
+                                  {transaction.status === 'completed' ? 'Completed' : transaction.status === 'approved' ? 'Approved' : transaction.status === 'rejected' ? 'Rejected' : transaction.status === 'failed' ? 'Declined' : 'Pending'}
                                 </Badge>
                               </TableCell>
                             </TableRow>
@@ -839,8 +839,8 @@ const Dashboard = () => {
                           {presentation.sign}${Math.abs(Number(transaction.amount) || 0).toLocaleString()}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={transaction.status === 'completed' || transaction.status === 'approved' ? 'default' : transaction.status === 'rejected' ? 'destructive' : 'secondary'} className={transaction.status === 'completed' || transaction.status === 'approved' ? 'text-white' : transaction.status === 'rejected' ? '' : 'text-yellow-600'}>
-                            {transaction.status === 'completed' ? 'Completed' : transaction.status === 'approved' ? 'Approved' : transaction.status === 'rejected' ? 'Rejected' : 'Pending'}
+                          <Badge variant={transaction.status === 'completed' || transaction.status === 'approved' ? 'default' : transaction.status === 'rejected' || transaction.status === 'failed' ? 'destructive' : 'secondary'} className={transaction.status === 'completed' || transaction.status === 'approved' ? 'text-white' : transaction.status === 'rejected' || transaction.status === 'failed' ? '' : 'text-yellow-600'}>
+                            {transaction.status === 'completed' ? 'Completed' : transaction.status === 'approved' ? 'Approved' : transaction.status === 'rejected' ? 'Rejected' : transaction.status === 'failed' ? 'Declined' : 'Pending'}
                           </Badge>
                         </TableCell>
                       </TableRow>
