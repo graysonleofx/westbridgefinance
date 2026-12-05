@@ -22,6 +22,7 @@ Recipient: ${formData.accountName || '-'}
 Account: ${formData.accountNumber || '-'}
 Bank: ${formData.bankName || '-'}
 Status: Pending
+Funds are not deducted while the request is pending.
 Note: ${formData.note || '-'}
 `.trim();
 
@@ -46,7 +47,7 @@ Note: ${formData.note || '-'}
           {type === 'transfer' ? 'Transfer request pending' : 'Withdrawal request pending'}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          Your request has been securely submitted for review. The requested amount is held from your available balance while it is reviewed and will be released if declined.
+          Your request has been submitted for review. Your balance will not be deducted while it is pending. If approved, the amount will be deducted; if declined, your balance will remain unchanged.
         </p>
       </CardHeader>
 
@@ -112,13 +113,13 @@ Note: ${formData.note || '-'}
         <div className="space-y-2">
           <div className="flex justify-between">
             <span className="text-sm text-muted-foreground">Amount</span>
-            <span className="text-sm">${amount.toLocaleString()}</span>
+            <span className="text-sm">${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
 
           <Separator />
 
           <div className="flex justify-between font-medium">
-            <span>Amount on hold</span>
+            <span>Amount requested</span>
             <span className="text-lg">${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           </div>
         </div>
@@ -130,7 +131,7 @@ Note: ${formData.note || '-'}
           </Button>
 
           <Button variant="outline" size="sm" className="flex items-center gap-1" onClick={() => {
-            const blob = new Blob([`Transaction Receipt\n\nTransaction ID: ${transactionId || '-'}\nType: ${type === 'transfer' ? 'Money Transfer' : 'Withdrawal'}\nDate: ${timestamp}\nAmount: $${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\nRecipient: ${formData.accountName || '-'}\nAccount: ${formData.accountNumber || '-'}\nBank: ${formData.bankName || '-'}\nStatus: Pending\nNote: ${formData.note || '-'}`], { type: 'text/plain' });
+            const blob = new Blob([`Transaction Receipt\n\nTransaction ID: ${transactionId || '-'}\nType: ${type === 'transfer' ? 'Money Transfer' : 'Withdrawal'}\nDate: ${timestamp}\nAmount: $${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\nRecipient: ${formData.accountName || '-'}\nAccount: ${formData.accountNumber || '-'}\nBank: ${formData.bankName || '-'}\nStatus: Pending\nFunds are not deducted while the request is pending.\nNote: ${formData.note || '-'}`], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;

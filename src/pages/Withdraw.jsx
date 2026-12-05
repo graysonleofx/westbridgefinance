@@ -272,7 +272,7 @@ const Withdraw = () => {
 
       const estimatedBalance = {
         ...balance,
-        [selectedAccount]: Number(balance[selectedAccount] ?? 0) - amount
+        [selectedAccount]: Number(balance[selectedAccount] ?? 0) - (transaction.status === 'pending' ? 0 : amount)
       };
 
       setBalance(estimatedBalance);
@@ -311,7 +311,7 @@ const Withdraw = () => {
       setSelectedAccount('');
 
       if (transaction.status === 'pending') {
-        setPendingTxId(transaction.reference || transaction.id);
+        setPendingTxId(transaction.id || transaction.reference);
         setPendingTxDate(transaction.created_at);
         setShowPendingReceipt(true);
         setShowPinModal(false);

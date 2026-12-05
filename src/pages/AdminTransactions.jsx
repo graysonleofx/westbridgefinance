@@ -707,7 +707,7 @@ import { set } from 'date-fns';
                 <DialogTitle>Edit Transaction</DialogTitle>
                 <DialogDescription>
                   {isPendingRequest
-                    ? 'Review this request. Completing it approves the request; marking it failed declines it and releases the held funds.'
+                    ? 'Review this request. Completing it approves the request and deducts the amount; marking it failed declines it without changing the balance.'
                     : 'Modify transaction details'}
                 </DialogDescription>
               </DialogHeader>
@@ -783,7 +783,7 @@ import { set } from 'date-fns';
                     <SelectContent className="admin-workspace-popover">
                       <SelectItem value="pending">Pending</SelectItem>
                       <SelectItem value="completed">{isPendingRequest ? 'Approve (Complete)' : 'Completed'}</SelectItem>
-                      <SelectItem value="failed">{isPendingRequest ? 'Decline (Release funds)' : 'Failed'}</SelectItem>
+                      <SelectItem value="failed">{isPendingRequest ? 'Decline (No balance change)' : 'Failed'}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
