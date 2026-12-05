@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import TransactionProgress from '@/components/TransactionProgress';
 import PendingTransactionReceipt from '@/components/PenndingTransactionReceipt.jsx';
 import TransactionReceipt from '@/components/TransactionReceipt.jsx';
-import { ArrowDownToLine, ArrowLeft, CircleAlert, Send } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, CircleAlert, Clock3, RefreshCw, Send, ShieldAlert } from 'lucide-react';
 import SecurityPinField from '@/components/SecurityPinField';
 import  supabase from '@/lib/supabaseClient';
 import fetchAccountBalances from '@/lib/accountBalances';
@@ -28,10 +28,11 @@ const Transfer = () => {
   const [userSession, setUserSession] = useState(null);
   const [selectedAccount, setSelectedAccount] = useState('');
   const [userAccount, setUserAccount] = useState(null);
+  const [accountStatusLoading, setAccountStatusLoading] = useState(true);
+  const [accountStatusError, setAccountStatusError] = useState('');
   const [showPendingReceipt, setShowPendingReceipt] = useState(false);
   const [pendingTxId, setPendingTxId] = useState(null);
   const [receiptData, setReceiptData] = useState(null);
-  const [showLockedModal, setShowLockedModal] = useState(false);
   const [showInsufficientFunds, setShowInsufficientFunds] = useState(false);
   const [formData, setFormData] = useState({
     accountName: '',
@@ -47,46 +48,79 @@ const Transfer = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const transactionSubmissionInProgress = useRef(false);
 
-  useEffect(() => {
-    const session = localStorage.getItem('userSession');
-    if (session) {
-      setUserSession(JSON.parse(session));
+  const refreshUserAccount = async (accountId = userSession?.id) => {
+    if (!accountId) throw new Error('Your account could not be verified. Please sign in again.');
+
+    const { data, error } = await supabase
+      .from('accounts')
+      .select('checking_account_balance, savings_account_balance, status, id, full_name, email')
+      .eq('id', accountId)
+      .maybeSingle();
+
+    if (error) {
+      setAccountStatusError('We could not verify your account status. Transfers are unavailable until it can be checked.');
+      throw error;
+    }
+    if (!data) {
+      setAccountStatusError('We could not find your account. Please contact support.');
+      throw new Error('Account profile not found');
     }
 
-    const fetchBalances = async () => {
-      if (session) {
-        const user = JSON.parse(session);
-        const { data, error } = await supabase 
-        .from('accounts')
-        .select('checking_account_balance, savings_account_balance, status, id, full_name, email')
-        .eq('email', user?.email)
-        // .single()
-
-        // console.log(data)
-
-        if(data && data.length > 0) {
-          setBalance({
-            checking: data[0].checking_account_balance,
-            savings: data[0].savings_account_balance
-          });
-          setUserAccount({
-            id: data[0].id,
-            status: data[0].status,
-            fullName: data[0].full_name,
-            email: data[0].email,
-          });
-        } else {
-          setBalance({ checking: 0, savings: 0 });
-          setUserAccount(null);
-        }
-        if (error) {
-          console.error('Error fetching balances:', error);
-        }
-    }
+    setBalance({
+      checking: data.checking_account_balance,
+      savings: data.savings_account_balance
+    });
+    setUserAccount({
+      id: data.id,
+      status: data.status,
+      fullName: data.full_name,
+      email: data.email,
+    });
+    setAccountStatusError('');
+    return data;
   };
 
-  fetchBalances();
+  useEffect(() => {
+    const session = localStorage.getItem('userSession');
+    const user = session ? JSON.parse(session) : null;
+    setUserSession(user);
+
+    const loadAccount = async () => {
+      try {
+        if (!user?.id) {
+          setAccountStatusError('Please sign in again to verify your account before transferring.');
+          return;
+        }
+        await refreshUserAccount(user.id);
+      } catch (error) {
+        console.error('Could not load transfer account status:', error);
+      } finally {
+        setAccountStatusLoading(false);
+      }
+    };
+
+    loadAccount();
   }, []);
+
+  const canTransfer = !accountStatusLoading
+    && !accountStatusError
+    && userAccount?.status === 'active';
+
+  const handleRefreshAccountStatus = async () => {
+    setAccountStatusLoading(true);
+    try {
+      await refreshUserAccount();
+    } catch (error) {
+      console.error('Unable to refresh transfer account status:', error);
+      toast({
+        title: 'Unable to refresh status',
+        description: 'Please try again shortly.',
+        variant: 'destructive'
+      });
+    } finally {
+      setAccountStatusLoading(false);
+    }
+  };
 
   const handleInputChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -94,6 +128,20 @@ const Transfer = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    let currentAccount;
+    try {
+      currentAccount = await refreshUserAccount();
+    } catch (error) {
+      console.error('Unable to verify account before transfer:', error);
+      toast({
+        title: 'Account status unavailable',
+        description: 'Please try again shortly. No transfer has been submitted.',
+        variant: 'destructive'
+      });
+      return;
+    }
+    if (currentAccount.status !== 'active') return;
+
     if (!selectedAccount) return;
     const amount = Number(formData.amount);
     if (!Number.isFinite(amount) || amount <= 0) return;
@@ -197,19 +245,27 @@ const Transfer = () => {
         return;
       }
 
-      const amount = parseFloat(formData.amount);
-
-      // If the account is blocked or pending by an admin, do not write
-      // a pending transaction or shift balances. Show a locked-account support dialog instead.
-      if (userAccount?.status === 'blocked' || userAccount?.status === 'pending') {
+      let currentAccount;
+      try {
+        currentAccount = await refreshUserAccount(authenticatedUser.id);
+      } catch (statusError) {
+        console.error('Unable to verify account status before transfer:', statusError);
         setTransferPin('');
         setShowPinModal(false);
-        setShowProgress(false);
-        setShowReceipt(false);
-        setShowPendingReceipt(false);
-        setShowLockedModal(true);
+        toast({
+          title: 'Account status unavailable',
+          description: 'Please try again shortly. No transfer has been submitted.',
+          variant: 'destructive'
+        });
         return;
       }
+      if (currentAccount.status !== 'active') {
+        setTransferPin('');
+        setShowPinModal(false);
+        return;
+      }
+
+      const amount = parseFloat(formData.amount);
 
       if (transactionSubmissionInProgress.current) return;
       transactionSubmissionInProgress.current = true;
@@ -226,6 +282,17 @@ const Transfer = () => {
         p_transfer_pin: transferPin,
       });
       if (transferError) {
+        if (transferError.message?.toLowerCase().includes('account is not active')) {
+          try {
+            await refreshUserAccount(authenticatedUser.id);
+          } catch (statusError) {
+            console.error('Could not refresh account status after transfer was declined:', statusError);
+          }
+          setTransferPin('');
+          setShowPinModal(false);
+          transactionSubmissionInProgress.current = false;
+          return;
+        }
         if (transferError.message?.toLowerCase().includes('insufficient funds')) {
           const { data: refreshedAccount, error: balanceRefreshError } = await supabase
             .from('accounts')
@@ -384,6 +451,55 @@ const Transfer = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {accountStatusLoading && (
+                <div className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm" role="status">
+                  <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-muted-foreground">Verifying your account status before enabling transfers…</p>
+                </div>
+              )}
+              {accountStatusError && (
+                <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm" role="alert">
+                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+                  <div>
+                    <p className="text-foreground">{accountStatusError}</p>
+                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={handleRefreshAccountStatus} disabled={accountStatusLoading}>
+                      <RefreshCw className={`mr-2 h-4 w-4${accountStatusLoading ? ' animate-spin' : ''}`} aria-hidden="true" />
+                      Check again
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {!accountStatusLoading && !accountStatusError && userAccount?.status === 'pending' && (
+                <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4" role="status">
+                  <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-foreground">Transfer pending review</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Your account is under review. Transfers are unavailable until the review is complete. No transfer has been submitted.
+                    </p>
+                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={handleRefreshAccountStatus} disabled={accountStatusLoading}>
+                      <RefreshCw className={`mr-2 h-4 w-4${accountStatusLoading ? ' animate-spin' : ''}`} aria-hidden="true" />
+                      Check status
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {!accountStatusLoading && !accountStatusError && userAccount?.status === 'blocked' && (
+                <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4" role="alert">
+                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold text-foreground">Transfer declined</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Transfers are currently unavailable for this account. Contact support for assistance. No transfer has been submitted.
+                    </p>
+                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={handleRefreshAccountStatus} disabled={accountStatusLoading}>
+                      <RefreshCw className={`mr-2 h-4 w-4${accountStatusLoading ? ' animate-spin' : ''}`} aria-hidden="true" />
+                      Check status
+                    </Button>
+                  </div>
+                </div>
+              )}
+              <fieldset disabled={!canTransfer} className="min-w-0 space-y-4">
               <div className="grid grid-cols-1 gap-4">
                 <div>
                   <Label htmlFor="accountName">Account Name</Label>
@@ -489,9 +605,10 @@ const Transfer = () => {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full" disabled={!selectedAccount} id="proceedTransferBtn">
+              <Button type="submit" className="w-full" disabled={!selectedAccount || !canTransfer} id="proceedTransferBtn">
                 Proceed to Transfer
               </Button>
+              </fieldset>
             </form>
           </CardContent>
         </Card>
@@ -644,32 +761,6 @@ const Transfer = () => {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={showLockedModal} onOpenChange={setShowLockedModal}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-center">Account Locked</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 text-center">
-            <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-              <p className="text-lg font-semibold text-foreground">
-                Your account has been locked.
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Please contact support and report this issue.
-              </p>
-            </div>
-            <Button
-              className="w-full"
-              onClick={() => {
-                setShowLockedModal(false);
-                navigate('/dashboard', { state: { openSupport: true } });
-              }}
-            >
-              Contact Support
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

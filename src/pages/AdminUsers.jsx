@@ -13,14 +13,13 @@ import {
   Plus, 
   Edit, 
   Trash2, 
-  UserX, 
-  UserCheck,
   Search,
   Menu,
   Eye,
   EyeOff,
   LoaderCircle
 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import supabase from '@/lib/supabaseClient';
 import '@/components/AdminWorkspace.css';
 
@@ -31,6 +30,7 @@ const AdminUsers = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isAddingUser, setIsAddingUser] = useState(false);
+  const [updatingUserId, setUpdatingUserId] = useState(null);
   const [showAddPassword, setShowAddPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
@@ -125,30 +125,38 @@ const AdminUsers = () => {
     }).format(amount);
   };
 
-  const handleBlockUnblock = async (userId) => {
-    const user = users.find(u => u.id === userId);
-    if (!user) return;
+  const handleStatusUpdate = async (userId, newStatus) => {
+    const user = users.find(account => account.id === userId);
+    if (!user || user.status === newStatus || updatingUserId) return;
 
-    const newStatus = user.status === 'active' ? 'blocked' : 'active';
+    setUpdatingUserId(userId);
+    try {
+      const { data, error } = await supabase
+        .from('accounts')
+        .update({ status: newStatus })
+        .eq('id', userId)
+        .select('id')
+        .maybeSingle();
 
-    const { error } = await supabase
-      .from('accounts')
-      .update({ status: newStatus })
-      .eq('id', userId);
+      if (error) throw error;
+      if (!data) throw new Error('The account was not updated. Check your admin access and try again.');
 
-    if (error) {
+      setUsers(prev => prev.map(account => account.id === userId
+        ? { ...account, status: newStatus }
+        : account));
+      toast({
+        title: 'Account status updated',
+        description: `${user.full_name || user.email} is now ${newStatus}.`
+      });
+    } catch (error) {
       toast({
         title: 'Unable to update status',
-        description: error.message
+        description: error.message || 'Please try again.',
+        variant: 'destructive'
       });
-      return;
+    } finally {
+      setUpdatingUserId(null);
     }
-
-    setUsers(prev => prev.map(u => u.id === userId ? { ...u, status: newStatus } : u));
-    toast({
-      title: 'User Status Updated',
-      description: `${user.name} has been ${newStatus === 'active' ? 'unblocked' : 'blocked'}`
-    });
   };
 
   const handleDeleteUser = async (userId) => {
@@ -659,7 +667,7 @@ const AdminUsers = () => {
                     <TableHead className="min-w-[100px]">Account</TableHead>
                     <TableHead className="hidden md:table-cell min-w-[120px]">Balance</TableHead>
                     <TableHead className="min-w-[80px]">Status</TableHead>
-                    <TableHead className="min-w-[120px]">Actions</TableHead>
+                    <TableHead className="min-w-[260px]">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -675,12 +683,33 @@ const AdminUsers = () => {
                       <TableCell className="font-mono text-xs md:text-sm">{user.accountNumber}</TableCell>
                       <TableCell className="hidden md:table-cell">{formatCurrency(user?.checking_account_balance + user.savings_account_balance)}</TableCell>
                       <TableCell>
-                        <Badge variant={user.status === 'active' ? 'default' : 'destructive'} className="text-xs">
+                        <Badge
+                          variant={user.status === 'active' ? 'default' : user.status === 'blocked' ? 'destructive' : 'secondary'}
+                          className="text-xs capitalize"
+                        >
                           {user.status}
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center space-x-1">
+                        <div className="flex items-center gap-1">
+                          <Select
+                            value={user.status}
+                            onValueChange={(status) => handleStatusUpdate(user.id, status)}
+                            disabled={updatingUserId !== null}
+                          >
+                            <SelectTrigger
+                              className="h-8 w-[120px] text-xs"
+                              aria-label={`Update ${user.full_name || user.email} account status`}
+                            >
+                              <SelectValue />
+                              {updatingUserId === user.id && <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="active">Active</SelectItem>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="blocked">Blocked</SelectItem>
+                            </SelectContent>
+                          </Select>
                           <Button
                             variant="outline"
                             size="sm"
@@ -688,18 +717,6 @@ const AdminUsers = () => {
                             className="p-2"
                           >
                             <Edit className="w-3 h-3 md:w-4 md:h-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleBlockUnblock(user.id)}
-                            className="p-2"
-                          >
-                            {user.status === 'active' ? (
-                              <UserX className="w-3 h-3 md:w-4 md:h-4" />
-                            ) : (
-                              <UserCheck className="w-3 h-3 md:w-4 md:h-4" />
-                            )}
                           </Button>
                           <Button
                             variant="outline"
