@@ -116,3 +116,32 @@ export const sendTransactionSuccessEmail = async (transactionData) => {
 
   return emailjs.send(serviceId, templateId, templateParams, publicKey);
 };
+
+export const sendAccountOpenedEmail = async (accountData) => {
+  const userEmail = accountData?.user_email?.trim() || '';
+  const templateParams = {
+    to_email: userEmail,
+    user_name: accountData?.user_name?.trim() || '',
+    user_email: userEmail,
+    account_number: maskAccount(accountData?.account_number),
+    bank_site_url: accountData?.bank_site_url?.trim() || '',
+    login_url: accountData?.login_url?.trim() || '',
+    password_setup_url: accountData?.password_setup_url?.trim() || '',
+  };
+  const requiredAccountFields = Object.keys(templateParams);
+  const missingFields = requiredAccountFields.filter((field) => !templateParams[field]);
+
+  if (missingFields.length > 0) {
+    throw new Error(`Account notification is missing required data: ${missingFields.join(', ')}`);
+  }
+
+  const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+  const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+  const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID_ACCOUNT_OPENED;
+
+  if (!serviceId || !publicKey || !templateId) {
+    throw new Error('EmailJS service ID, public key, and account-opened template ID must be configured.');
+  }
+
+  return emailjs.send(serviceId, templateId, templateParams, publicKey);
+};

@@ -50,7 +50,6 @@ Deno.serve(async (request) => {
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
   const phone = typeof payload.phone === 'string' ? payload.phone.trim() : '';
   const dateOfBirth = typeof payload.date_of_birth === 'string' ? payload.date_of_birth : '';
-  const password = typeof payload.password === 'string' ? payload.password : '';
   const checking = Number(payload.checking_account_balance ?? 0);
   const savings = Number(payload.savings_account_balance ?? 0);
   const accountNumber = typeof payload.account_number === 'string' ? payload.account_number.trim() : '';
@@ -60,20 +59,36 @@ Deno.serve(async (request) => {
     && parsedDateOfBirth.toISOString().slice(0, 10) === dateOfBirth
     && dateOfBirth <= new Date().toISOString().slice(0, 10);
 
-  if (!fullName || !email || !phone || !isValidDateOfBirth || password.length < 8 || !accountNumber) {
-    return jsonResponse({ error: 'Name, email, phone, a valid date of birth, an 8-character password, and account number are required.' }, 400);
+  if (!fullName || !email || !phone || !isValidDateOfBirth || !accountNumber) {
+    return jsonResponse({ error: 'Name, email, phone, a valid date of birth, and account number are required.' }, 400);
   }
   if (!Number.isFinite(checking) || checking < 0 || !Number.isFinite(savings) || savings < 0) {
     return jsonResponse({ error: 'Balances must be valid non-negative amounts.' }, 400);
   }
 
+  const requestOrigin = request.headers.get('Origin');
+  let redirectTo: string;
+  try {
+    const originUrl = new URL(requestOrigin || '');
+    const isLocalhost = ['localhost', '127.0.0.1'].includes(originUrl.hostname);
+    if (
+      originUrl.origin !== requestOrigin
+      || (originUrl.protocol !== 'https:' && !(originUrl.protocol === 'http:' && isLocalhost))
+    ) {
+      return jsonResponse({ error: 'A valid application origin is required to create the password setup link.' }, 400);
+    }
+    redirectTo = new URL('/reset-password', originUrl).toString();
+  } catch {
+    return jsonResponse({ error: 'A valid application origin is required to create the password setup link.' }, 400);
+  }
+
   const { data: created, error: createError } = await adminClient.auth.admin.createUser({
     email,
-    password,
+    password: crypto.randomUUID() + crypto.randomUUID(),
     email_confirm: true,
   });
   let targetUser = created?.user ?? null;
-  let createdNewAuthUser = Boolean(targetUser);
+  const createdNewAuthUser = Boolean(targetUser);
 
   if (!targetUser && createError && /already (registered|exists)|email_exists/i.test(createError.message)) {
     let page = 1;
@@ -102,6 +117,19 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: 'The existing Auth user has no email address.' }, 400);
   }
 
+  const { data: linkData, error: linkError } = await adminClient.auth.admin.generateLink({
+    type: 'recovery',
+    email,
+    options: { redirectTo },
+  });
+  if (linkError || !linkData.properties?.action_link) {
+    if (createdNewAuthUser) {
+      const { error: cleanupError } = await adminClient.auth.admin.deleteUser(targetUser.id);
+      if (cleanupError) console.error('Failed to remove Auth user after password link generation failure:', cleanupError);
+    }
+    return jsonResponse({ error: linkError?.message || 'Could not create a password setup link.' }, 500);
+  }
+
   const { error: accountError } = await adminClient.from('accounts').insert({
     id: targetUser.id,
     full_name: fullName,
@@ -124,5 +152,9 @@ Deno.serve(async (request) => {
     return jsonResponse({ error: accountError.message }, 400);
   }
 
-  return jsonResponse({ user_id: targetUser.id, account_number: accountNumber }, 201);
+  return jsonResponse({
+    user_id: targetUser.id,
+    account_number: accountNumber,
+    password_setup_url: linkData.properties.action_link,
+  }, 201);
 });

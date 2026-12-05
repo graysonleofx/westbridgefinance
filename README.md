@@ -64,6 +64,12 @@ This project is built with:
 
 Simply open [Lovable](https://lovable.dev/projects/4e0577ab-570b-4062-9a87-776d6d601fd7) and click on Share -> Publish.
 
+## Account opening emails
+
+Use the ready-to-paste [EmailJS account-opened HTML template](./docs/emailjs-account-opened-template.html) as the template body. Set the EmailJS **To Email** field to `{{to_email}}`, the subject to **Your West Bridge Finance account is ready**, and the sender name to **West Bridge Finance**. The template body uses `{{user_name}}`, `{{user_email}}`, `{{account_number}}` (masked), `{{bank_site_url}}`, `{{login_url}}`, and `{{password_setup_url}}`.
+
+Set `VITE_EMAILJS_TEMPLATE_ID_ACCOUNT_OPENED` alongside the existing EmailJS service ID and public key. The logo loads from `{{bank_site_url}}/westbridge-finance-wordmark.png`, so keep the logo publicly accessible at that path. The password setup URL is a one-time Supabase recovery link; add the deployed site's `/reset-password` URL to the Supabase Auth redirect URL allowlist. The email never contains a password.
+
 ## Can I connect a custom domain to my Lovable project?
 
 Yes, you can!

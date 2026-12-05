@@ -15,12 +15,11 @@ import {
   Trash2, 
   Search,
   Menu,
-  Eye,
-  EyeOff,
   LoaderCircle
 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import supabase from '@/lib/supabaseClient';
+import { sendAccountOpenedEmail } from '@/services/emailService';
 import '@/components/AdminWorkspace.css';
 
 
@@ -31,8 +30,6 @@ const AdminUsers = () => {
   const [loading, setLoading] = useState(false);
   const [isAddingUser, setIsAddingUser] = useState(false);
   const [updatingUserId, setUpdatingUserId] = useState(null);
-  const [showAddPassword, setShowAddPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState(null);
@@ -43,8 +40,6 @@ const AdminUsers = () => {
     email: '',
     phone: '',
     date_of_birth: '',
-    password: '',
-    confirm_password: '',
     checking_account_balance: '',
     savings_account_balance: ''
   });
@@ -248,122 +243,18 @@ const AdminUsers = () => {
   };
 
 
-  // const handleAddUser = async () => {
-  //   if (!formData.full_name || !formData.email) {
-  //     toast({
-  //       title: 'Validation Error',
-  //       description: 'Full name and email are required'
-  //     });
-  //     return;
-  //   }
-
-  //   const nextAccountNumber = generateAccountNumber();
-  //   setGeneratedAccountNumber(nextAccountNumber);
-
-  //   const password = formData.password || Math.random().toString(36).slice(-8);
-
-  //   try {
-  //     // Create auth user (admin)
-  //     const { data, error } = await supabase.auth.signUp({
-  //       email: formData.email,
-  //       password: formData.password,
-  //     });
-
-  //     if (error) throw error;
-  //     const userId = data?.user?.id;
-  //     if (!userId) throw new Error('No user id returned from auth');
-
-  //     // Insert account row in DB
-  //     const checking = parseFloat(formData.checking_account_balance) || 0;
-  //     const savings = parseFloat(formData.savings_account_balance) || 0;
-  //     const insertPayload = {
-  //       id: userId,
-  //       full_name: formData.full_name,
-  //       email: formData.email,
-  //       account_number: nextAccountNumber,
-  //       checking_account_balance: checking,
-  //       savings_account_balance: savings,
-  //       balance: checking + savings,
-  //       status: 'active'
-  //     };
-
-  //     const { error: dbError } = await supabase.from('accounts').insert([insertPayload]);
-  //     if (dbError) {
-  //       // cleanup created auth user if DB insert failed
-  //       if (supabase.auth?.admin?.deleteUser) {
-  //         try { await supabase.auth.admin.deleteUser(userId); } catch (e) { /* ignore cleanup failure */ }
-  //       }
-  //       throw dbError;
-  //     }
-
-  //     // Keep UI shape consistent with fetchUsers mapping
-  //     const newUser = {
-  //       id: userId.toString(),
-  //       full_name: formData.full_name,
-  //       email: formData.email,
-  //       accountNumber: nextAccountNumber,
-  //       checking_account_balance: checking,
-  //       savings_account_balance: savings,
-  //       status: 'active',
-  //       createdAt: new Date().toISOString().split('T')[0]
-  //     };
-
-  //     // setUsers(prev => [newUser, ...prev]);
-  //     await fetchUsers();
-
-  //     setIsAddDialogOpen(false);
-  //     setFormData({
-  //       full_name: '',
-  //       email: '',
-  //       password: '',
-  //       checking_account_balance: '',
-  //       savings_account_balance: ''
-  //     });
-
-  //     toast({
-  //       title: 'User Added',
-  //       description: 'New user has been successfully created'
-  //     });
-  //   } catch (err) {
-  //     const msg = err?.message || String(err);
-  //     // Generic toast for failure + some common checks
-  //     toast({
-  //       title: 'Add User Failed',
-  //       description: msg
-  //     });
-
-  //     if (msg.includes('already registered') || msg.toLowerCase().includes('already exists')) {
-  //       toast({ title: 'User Already Exists', description: 'A user with this email already exists.' });
-  //     } else if (msg.includes('Password should be at least') || msg.toLowerCase().includes('password')) {
-  //       toast({ title: 'Weak Password', description: 'Password should be at least 6 characters long.' });
-  //     } else if (msg.toLowerCase().includes('invalid email')) {
-  //       toast({ title: 'Invalid Email', description: 'Please enter a valid email address.' });
-  //     }
-  //   }
-  // };
-
   const handleAddUser = async (event) => {
     event.preventDefault();
     const fullName = formData.full_name.trim();
     const email = formData.email.trim().toLowerCase();
     const phone = formData.phone.trim();
 
-    if (!fullName || !email || !phone || !formData.date_of_birth || !formData.password) {
+    if (!fullName || !email || !phone || !formData.date_of_birth) {
       toast({
         title: 'Validation Error',
-        description: 'Name, email, phone, date of birth, and password are required.',
+        description: 'Name, email, phone, and date of birth are required.',
         variant: 'destructive'
       });
-      return;
-    }
-
-    if (formData.password.length < 8) {
-      toast({ title: 'Weak Password', description: 'Password must be at least 8 characters long.', variant: 'destructive' });
-      return;
-    }
-
-    if (formData.password !== formData.confirm_password) {
-      toast({ title: 'Passwords do not match', description: 'Enter the same password in both password fields.', variant: 'destructive' });
       return;
     }
 
@@ -376,13 +267,12 @@ const AdminUsers = () => {
 
     setIsAddingUser(true);
     try {
-      const { error } = await supabase.functions.invoke('admin-create-user', {
+      const { data, error } = await supabase.functions.invoke('admin-create-user', {
         body: {
           full_name: fullName,
           email,
           phone,
           date_of_birth: formData.date_of_birth,
-          password: formData.password,
           checking_account_balance: checking,
           savings_account_balance: savings,
           account_number: generateAccountNumber(),
@@ -398,18 +288,37 @@ const AdminUsers = () => {
         email: '',
         phone: '',
         date_of_birth: '',
-        password: '',
-        confirm_password: '',
         checking_account_balance: '',
         savings_account_balance: ''
       });
-      setShowAddPassword(false);
-      setShowConfirmPassword(false);
 
-      toast({
-        title: 'User Added',
-        description: 'The account is ready. The user will set up their security PINs when they first sign in.'
-      });
+      try {
+        await sendAccountOpenedEmail({
+          user_name: fullName,
+          user_email: email,
+          account_number: data?.account_number,
+          bank_site_url: window.location.origin,
+          login_url: `${window.location.origin}/login`,
+          password_setup_url: data?.password_setup_url,
+        });
+
+        toast({
+          title: 'User Added',
+          description: 'The account is ready. Login and password setup instructions were emailed to the user.'
+        });
+      } catch (emailError) {
+        const providerMessage = typeof emailError?.text === 'string' ? emailError.text.trim() : '';
+        const statusMessage = emailError?.status ? `EmailJS ${emailError.status}: ` : '';
+        const emailErrorMessage = providerMessage || emailError?.message;
+
+        toast({
+          title: 'Account created, but email failed',
+          description: emailErrorMessage
+            ? `${statusMessage}${emailErrorMessage}`
+            : 'The account is ready, but the notification could not be sent.',
+          variant: 'destructive'
+        });
+      }
 
     } catch (err) {
       let msg = err?.message || 'An unexpected error occurred while creating the account.';
@@ -473,13 +382,9 @@ const AdminUsers = () => {
                 email: '',
                 phone: '',
                 date_of_birth: '',
-                password: '',
-                confirm_password: '',
                 checking_account_balance: '',
                 savings_account_balance: ''
               });
-              setShowAddPassword(false);
-              setShowConfirmPassword(false);
             }}
           >
             <DialogTrigger asChild>
@@ -492,7 +397,7 @@ const AdminUsers = () => {
             <DialogContent className="admin-workspace-dialog sm:max-w-xl">
               <DialogHeader>
                 <DialogTitle>Add New User</DialogTitle>
-                <DialogDescription>Create a user account with the same profile details required for Open Account.</DialogDescription>
+                <DialogDescription>Create an account and email the user a secure password setup link.</DialogDescription>
               </DialogHeader>
               <form onSubmit={handleAddUser} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -542,58 +447,6 @@ const AdminUsers = () => {
                       value={formData.date_of_birth}
                       onChange={(e) => setFormData(prev => ({ ...prev, date_of_birth: e.target.value }))}
                     />
-                  </div>
-                  <div>
-                    <Label htmlFor="add-password">Password</Label>
-                    <div className="relative">
-                      <Input
-                        id="add-password"
-                        type={showAddPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        minLength={8}
-                        required
-                        value={formData.password}
-                        onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                        placeholder="At least 8 characters"
-                        className="pr-11"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2"
-                        aria-label={showAddPassword ? 'Hide password' : 'Show password'}
-                        onClick={() => setShowAddPassword((visible) => !visible)}
-                      >
-                        {showAddPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                  <div>
-                    <Label htmlFor="add-confirm-password">Confirm Password</Label>
-                    <div className="relative">
-                      <Input
-                        id="add-confirm-password"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        minLength={8}
-                        required
-                        value={formData.confirm_password}
-                        onChange={(e) => setFormData(prev => ({ ...prev, confirm_password: e.target.value }))}
-                        placeholder="Confirm password"
-                        className="pr-11"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2"
-                        aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'}
-                        onClick={() => setShowConfirmPassword((visible) => !visible)}
-                      >
-                        {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
                   </div>
                   <div>
                     <Label htmlFor="add-checking">Checking Balance <span className="font-normal text-muted-foreground">(optional)</span></Label>
