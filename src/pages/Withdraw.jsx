@@ -408,14 +408,6 @@ const Withdraw = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {userAccount?.status === 'pending' && (
-              <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
-                <p className="font-semibold text-foreground">Withdrawal requests require review</p>
-                <p className="mt-1 text-muted-foreground">
-                  After you confirm your transfer PIN, your request will remain pending until an administrator reviews it. The amount will be held and released if declined.
-                </p>
-              </div>
-            )}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 gap-4">
                 <div>

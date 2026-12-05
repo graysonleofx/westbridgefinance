@@ -479,21 +479,6 @@ const Transfer = () => {
                   </div>
                 </div>
               )}
-              {!accountStatusLoading && !accountStatusError && userAccount?.status === 'pending' && (
-                <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4" role="status">
-                  <Clock3 className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
-                  <div>
-                    <p className="font-semibold text-foreground">Transfer pending review</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Your account is under review. You can submit a transfer request after confirming your transfer PIN. The amount will be held until the request is approved or declined.
-                    </p>
-                    <Button type="button" variant="outline" size="sm" className="mt-3" onClick={handleRefreshAccountStatus} disabled={accountStatusLoading}>
-                      <RefreshCw className={`mr-2 h-4 w-4${accountStatusLoading ? ' animate-spin' : ''}`} aria-hidden="true" />
-                      Check status
-                    </Button>
-                  </div>
-                </div>
-              )}
               {!accountStatusLoading && !accountStatusError && userAccount?.status === 'blocked' && (
                 <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4" role="alert">
                   <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
